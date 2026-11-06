@@ -20,7 +20,7 @@ INK, GRID = "#1E2A2F", "#E4E8E7"
 # ---- one colour and one marker per method, shared by every figure in the paper ----
 # The two history baselines use grays that also read as lines and as caption text.
 METHOD_COLOR = {
-    "Original": NAVY, "Surrogate": OCHRE, "History-Prefix": "#8A9D99", "History-FT": "#4F5F63",
+    "Original": NAVY, "Surrogate": OCHRE, "History-Prefix": "#A1B4B0", "History-FT": "#8A9D99",
     "LLMLingua-2": "#C9C0DC", "RouteLLM": "#E3D6BF", "SOMA": TEAL,
 }
 METHOD_MARKER = {
@@ -28,6 +28,7 @@ METHOD_MARKER = {
     "LLMLingua-2": "P", "RouteLLM": "X", "SOMA": "o",
 }
 SOMA_HATCH = "////"                        # SOMA bars are teal and hatched everywhere
+BAR_EDGE, HATCH_COLOR = "#7F8D90", "#E6F0ED"   # soft outlines; light hatch lines on the teal SOMA bars
 TEAL_D = "#2F6A60"                         # dark teal for SOMA text labels
 SOMA_VARIANT = {"SOMA": TEAL, "SOMA w/o ADL": "#84B4A7", "SOMA w/o ExpW+ADL": "#C6DDD5"}  # ablations: teal tints
 DEGRADED = RED                             # conditions that remove context or rollback (no history, no rollback)
@@ -62,3 +63,8 @@ def apply():
 def ygrid(ax):
     ax.grid(axis="y", color=GRID, lw=0.5, zorder=0)
     ax.set_axisbelow(True)
+
+def soma_bar(ax, x, h, width, **kw):
+    """SOMA bar: teal fill with light hatch lines, then a soft outline drawn on top (hatch takes the edge colour)."""
+    ax.bar(x, h, width=width, color=TEAL, edgecolor=HATCH_COLOR, lw=0, hatch=SOMA_HATCH, zorder=2, **kw)
+    ax.bar(x, h, width=width, fill=False, edgecolor=BAR_EDGE, lw=0.3, zorder=2.1)

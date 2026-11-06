@@ -75,8 +75,10 @@ for name, data, ylim in (("llama_through", llama, (10, 400)), ("qwen_through", q
     fig, ax = plt.subplots(figsize=(2.7, 1.6))
     x = np.arange(len(datasets)); w = 0.16
     for j, m in enumerate(methods):
-        ax.bar(x + (j - 2) * w, data[:, j], width=w, color=ps.METHOD_COLOR[m], edgecolor="#2E3B40", lw=0.35,
-               hatch=ps.SOMA_HATCH if m == "SOMA" else None, label=m, zorder=2)
+        if m == "SOMA":
+            ps.soma_bar(ax, x + (j - 2) * w, data[:, j], w, label=m)
+        else:
+            ax.bar(x + (j - 2) * w, data[:, j], width=w, color=ps.METHOD_COLOR[m], edgecolor=ps.BAR_EDGE, lw=0.3, label=m, zorder=2)
     ax.set_yscale("log"); ax.set_ylim(*ylim)
     ax.set_xticks(x); ax.set_xticklabels(datasets, rotation=30, ha="right", rotation_mode="anchor", fontsize=6.8)
     ax.tick_params(axis="x", length=0)
@@ -133,8 +135,10 @@ for name, data in tok.items():
     fig, ax = plt.subplots(figsize=(2.65, 1.65))
     x = np.arange(len(datasets)); w = 0.16
     for j, m in enumerate(methods):
-        ax.bar(x + (j - 2) * w, data[:, j], width=w, color=ps.METHOD_COLOR[m], edgecolor="#2E3B40", lw=0.35,
-               hatch=ps.SOMA_HATCH if m == "SOMA" else None, label=m, zorder=2)
+        if m == "SOMA":
+            ps.soma_bar(ax, x + (j - 2) * w, data[:, j], w, label=m)
+        else:
+            ax.bar(x + (j - 2) * w, data[:, j], width=w, color=ps.METHOD_COLOR[m], edgecolor=ps.BAR_EDGE, lw=0.3, label=m, zorder=2)
     ax.set_yscale("log"); ax.set_ylim(400, 6e5)
     ax.set_xticks(x); ax.set_xticklabels(datasets, rotation=30, ha="right", rotation_mode="anchor", fontsize=6.8)
     ax.tick_params(axis="x", length=0)
