@@ -36,14 +36,16 @@
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 \theoremstyle{problem}
-\newtheorem{problem}[theorem]{Problem}
+\newtheorem{problem}{Problem}% numbered on its own: Problem 1 (RAI A143)
 
 % Revision marker (no-op; set to {\color{red}#1} to show revision marks).
 \newcommand{\rev}[1]{#1}% revision marks removed for submission (was {\color{red}#1})
 % line colours of the MT-Bench-101 radar (Figure 5c), used in its caption key
 \definecolor{radarsur}{HTML}{B7C7C3}\definecolor{radarhp}{HTML}{A1B4B0}\definecolor{radarft}{HTML}{8A9D99}\definecolor{radarsoma}{HTML}{4E9588}% shared method colours (figure/src/paper_style.py)
 
-\title{SOMA: Efficient Multi-turn LLM Serving via Small Language Model}
+\title{SOMA: Serving Multi-Turn Agents with a Distilled Student and Event-Triggered Teacher Handback}
+
+\newcommand{\method}{SOMA}% method name in one place (writing guide P.4)
 
 % The review option anonymizes the author block; fill in authors for the final version.
 \author{Anonymous ACL submission}
@@ -52,27 +54,22 @@
 \maketitle
 
 % ============================================================
-\begin{abstract}
-Large Language Models (LLMs) are increasingly deployed in multi-turn dialogue settings where preserving conversational context across turns is essential. A standard serving practice concatenates the full dialogue history at every turn, which reliably maintains coherence but incurs substantial cost in latency, memory, and API expenditure, especially when queries are routed to large proprietary models. Existing approaches often struggle to balance the trade-off between response quality and efficiency. We propose a framework that exploits the early turns of a session to estimate a local response manifold and then adapt a smaller surrogate model to this local region for the remainder of the conversation. Concretely, we train soft prompts that push the small surrogate away from the large model's responses, with an anti-degeneration term for stability, and score each early turn by how much agreement survives. Localized LoRA fine-tuning then distills the turns with robust agreement, so the surrogate runs without prompts at inference. A gate then hands the session to the surrogate and rolls back on drift. We further provide a theoretical analysis for key components in SOMA. Experiments on six multi-turn benchmarks suggest that SOMA largely preserves the original model's responses and lowers serving cost for medium-to-long sessions that stay on topic. The source code is provided at:
-\url{https://anonymous.4open.science/r/SOMA-4175}.
-\end{abstract}
+% Abstract: written after the main results are final.
+
 
 \input{introduction}
 \input{prelim}
-\input{method_new}
-\input{theory_new}
-\input{experiment_new}
+\input{exploratory}
+\input{method}
+\input{experiments}
 \input{related}
-\input{conclusion}
-
+% \input{conclusion}: written with the results.
 \input{statements}% Limitations (required by ARR) and Ethical Considerations
 
 {\setlength{\emergencystretch}{2em}% avoid long URLs overrunning the margin
 \bibliography{ref}}
 % acl.sty sets the bibliography style (acl_natbib)
 
-\appendix
-\newpage
-\input{appendix}
+% Appendix: to be written for the agent version.
 
 \end{document}

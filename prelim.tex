@@ -1,37 +1,11 @@
 \section{Preliminaries}\label{sec:prelim}
 
-\subsection{Notations}
+\noindent\textbf{Notations.} We study conversational agents that serve a user through domain tools, as in $\tau^2$-bench~\citep{barres2025tau2}. A task $x \in \mathcal{X}$ gives the user a goal, the agent a domain policy, and both access to a shared database. The conversation alternates between user messages and agent turns. We call each model output of the agent a step. A step is either a tool call, whose result the environment returns as a tool message, or a text reply to the user. The steps between two consecutive user messages form a segment, and a segment ends with a text reply. We write $h_t$ for the history before step $t$, which contains the domain policy, the tool schemas, all user messages, all earlier steps, and all tool results. A tool is a write tool if it changes the database (for example, cancelling an order) and a read tool otherwise. We write $\pi_T$ for the large teacher agent, $\pi_0$ for the small base model, and $\pi_S$ for the student obtained from $\pi_0$. A serving rule $\rho$ decides, for every step $t$, whether $\pi_T$ or $\pi_S$ generates it given $h_t$. Following $\tau^2$-bench, a conversation succeeds ($r=1$) if the final database matches the goal state and the agent communicated the required information. With $n$ trials per task of which $c$ succeed, $\text{pass}^k = \mathbb{E}_{x}\big[\binom{c}{k}/\binom{n}{k}\big]$ is the probability that $k$ independent trials all succeed~\citep{yao2025tau}. The teacher cost $C(\rho)$ is the number of tokens that $\pi_T$ generates under $\rho$, divided by the number it generates when it serves every step.
 
-A multi-turn dialogue prefix of length $k$ is $\mathcal{D}_k=\{(q_1,a_1),\ldots,(q_k,a_k)\}$, where $q_t$ is the user query at turn $t$ and $a_t$ is the model response. We write $F$ for the original model, a black-box LLM as in MLaaS, and $G$ for the small surrogate; the response of $M\in\{F,G\}$ at turn $t$ is $a_t^M$. \rev{We write $S_t=\mathcal D_{t-1}\oplus q_t$ for the dialogue state at turn $t$, i.e., the history followed by the new query.} A soft prompt of length $L$ is a matrix $\mathbf{P}\in\mathbb{R}^{L\times d}$. Appendix~\ref{sec:notation} lists all symbols used in the paper.
+\noindent\textbf{Problem definition.} We formalize cost-aware serving of multi-turn agents as follows.
 
-\subsection{Token Usage Across Turns}
-\label{sec:long_tail}
-
-\begin{figure}[t]
-    \centering
-  \includegraphics[width=\columnwidth]{figure/long_tail.pdf}
-    \caption{Average token count per turn, normalized by Turn~1, on four dialogue datasets: usage drops after the early turns and forms a long tail.}
-    \label{fig:longtail-token-decay}
-\end{figure}
-Standard serving processes each new request together with the entire history, so the cost of a turn grows with the length of the conversation. The amount of \emph{new} information in a turn, however, need not grow at all. We therefore first study token usage across turns.
-
-
-We examine four representative settings, which together cover different speaker roles, task goals, and interaction structures: \textit{ShareGPT}~\citep{sharegpt} for open-ended human--LLM chat, \textit{ReMeDi}~\citep{yan2022remedi} for doctor--patient consultation, \textit{Craigslist Bargain}~\citep{he2018decoupling} for negotiation, and \textit{Multi-Character}~\citep{agentlans_multi-character_dialogue_2024} for multi-party role-play. For each dataset, we compute the average token count at turn \(t\) and normalize it by the average of Turn~1 in that dataset.
-
-Figure~\ref{fig:longtail-token-decay} shows a consistent long-tail pattern. Early turns are token-heavy because they introduce the task, the topic, the constraints, and the speaker's intent; later turns are much shorter and settle at a low, stable level. ShareGPT and ReMeDi peak at the opening turn, whereas Craigslist and Multi-Character peak shortly after it, once the negotiation or role-play is set up. Shorter does not mean independent: many later turns are local updates to an established dialogue state, so the marginal new input shrinks while standard serving keeps re-processing the full prefix. This mismatch motivates an adaptive strategy: let the original model establish the early dialogue state, and hand subsequent turns to a cheaper surrogate for as long as they stay within that state.
-
-\subsection{Local Manifold Approximation}
-
-The long-tail pattern creates an opportunity for surrogate serving, but a naive substitution is unreliable. A later turn is short because the preceding dialogue supplies much of its meaning, so a surrogate that is misaligned with the original model under that prefix can give fluent but drifting answers.
-
-\rev{We formalize this challenge with a local view of the session. Given a prefix \(\mathcal{D}_{k}\), let \(\mathcal Q_k\) be the distribution of the dialogue states \(S_t=\mathcal D_{t-1}\oplus q_t\), \(t>k\), that the session visits afterwards. We call its support the local region, or local manifold, induced by the prefix. Since the hidden spaces of \(F\) and \(G\) differ in dimension and have no canonical correspondence, we compare the two models through their responses. A fixed sentence encoder \(\phi\) embeds both, and \(\mathsf{Gap}_G(S)=1-\cos\big(\phi(a^G(S)),\phi(a^F(S))\big)\in[0,1]\).} The goal is a local rather than a global match, which is what makes a much smaller surrogate viable.
-
-\begin{problem}[Local Manifold Approximation for Multi-Turn Interactions]\label{prob:lma}
-\rev{Given a prefix \(\mathcal{D}_{k}\) and the original model's responses \(a_1^F,\ldots,a_k^F\), learn a surrogate \(G\in\mathcal{G}\) that minimizes the expected discrepancy on the turns that follow:
-\[
-\min_{G\in\mathcal{G}}\; R_k(G)=\mathbb E_{S\sim\mathcal Q_k}\big[\mathsf{Gap}_G(S)\big].
-\]}
+\begin{problem}[Cost-Aware Multi-Turn Agent Serving]\label{prob:serving}
+Given a teacher agent $\pi_T$, a small base model $\pi_0$, teacher conversations on a set of training tasks $\mathcal{X}_{\text{train}}$, and an environment in which a simulated user and domain tools interact with the agent over multiple turns, our goal is to obtain a student $\pi_S$ from $\pi_0$ and a serving rule $\rho$ that maximize $\text{pass}^k$ on held-out tasks $\mathcal{X}_{\text{test}}$ while keeping the teacher cost $C(\rho)$ small.
 \end{problem}
 
-\rev{Only the first \(k\) turns are observed, so the problem is solvable only if they carry enough supervision for the later ones. The local view makes this testable. While later states stay close to the warm-start states, the gap on warm-start turns should track the gap on later turns, so post-switch similarity should rise with the warm-start length, level off, and fall once the topic shifts (Figures~\ref{fig:operating}(c) and~\ref{fig:app_switching}). In our data, goal-anchored dialogues such as medical consultations and negotiations seem to meet this premise better than reasoning-heavy or multi-party ones (Section~\ref{sec:exp}).}
-
+The two extremes are serving every step with $\pi_T$, which reaches the teacher's $\text{pass}^k$ at $C=1$, and serving every step with $\pi_S$, which costs $C=0$. The question is how much of the gap a cheap student closes on its own, and which few steps the teacher should take to close most of the rest.
