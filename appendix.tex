@@ -1,0 +1,36 @@
+\section{Training Details}\label{sec:app_train}
+% Sources: agent/build_steps.py, agent/data/steps_{train,dev}.jsonl, runs/p1/*/config.json, code/onp_train.py (clip, AdamW, warmup).
+% TODO(claude): add the thinking budget here if the final student is the tb2048 run.
+
+\noindent\textbf{Training states.} The teacher runs the $\tau^2$-bench train split, with 74 retail and 30 airline tasks, for four trials per task. We keep conversations with reward 1, which are 168 of 296 on retail and 97 of 120 on airline. A tenth of the tasks in each domain, 7 retail and 3 airline tasks, is held out with all of its conversations, so no validation state comes from a training task. Table~\ref{tab:states} lists the resulting states. A tool call is the recorded teacher step in 1,177 of the 2,088 training states, and only 26 training states directly follow a tool error.
+
+\begin{table}[t]
+  \centering
+  \caption{States used for distillation. Conversations are successful teacher conversations on the train split of $\tau^2$-bench. Tasks counts the tasks with at least one successful conversation.}
+  \label{tab:states}
+  \small
+  \begin{tabular}{llrrr}
+    \toprule
+    Split & Domain & Tasks & Conversations & States \\
+    \midrule
+    Train & Retail & 55 & 153 & 1,460 \\
+    Train & Airline & 25 & 85 & 628 \\
+    Validation & Retail & 7 & 15 & 142 \\
+    Validation & Airline & 3 & 12 & 74 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\noindent\textbf{Optimization.} The student adapter is a LoRA adapter of rank 16 and scale $\alpha = 32$ on the query, key, value, and output projections of the language model. We use AdamW without weight decay, a learning rate of $10^{-4}$ with a linear warmup over the first 5\% of the updates and a cosine decay, gradient clipping at norm 1, and batches of 8 states. Two passes over the training states give 522 updates. The student samples one step per state at temperature 1 without top-$p$ or top-$k$ truncation, so the samples follow the distribution in Eq.~\ref{eq:rkl}. The divergence is computed over the full vocabulary. KD and SFT use the same states, adapter, optimizer, and number of updates, and replace the student's samples with the recorded teacher steps. KD minimizes the forward KL divergence from the teacher's next-token distribution, and SFT minimizes the cross-entropy on the teacher's tokens.
+
+\noindent\textbf{Software.} Training and serving use vLLM 0.27.1, PyTorch 2.13.0, and Transformers 5.14.1, and training uses PEFT 0.21.2.
+
+\section{Serving and Evaluation Details}\label{sec:app_eval}
+
+\noindent\textbf{Write tools.} $\tau^2$-bench marks every tool as read, write, or generic, and the write event uses these marks directly. Retail has seven write tools, which cancel an order, exchange or return delivered items, change the address, items, or payment of a pending order, and change a user's address. Airline has six, which book or cancel a reservation, change its flights, passengers, or baggage, and send a certificate to the customer.
+
+\noindent\textbf{Conversation limits.} A conversation ends when the user simulator stops it, after 200 steps, or after ten tool errors. $\tau^2$-bench raises an infrastructure error when an agent step contains neither text nor a tool call. We count these conversations as failures for every method, so a student that produces an empty step is not excused.
+
+\noindent\textbf{Estimating $\text{pass}^k$ and confidence intervals.} With $c$ successes in $n=8$ trials of a task, $\binom{c}{k}/\binom{n}{k}$ is an unbiased estimate of the probability that $k$ independent trials all succeed, and $\text{pass}^k$ averages it over tasks. The bootstrap resamples tasks with replacement 4,000 times. Each resample uses the same tasks for the teacher, the base model, and every method, which makes differences between methods paired. We report the 2.5 and 97.5 percentiles.
+
+\noindent\textbf{Teacher cost.} Teacher cost counts the tokens that the teacher generates per conversation, thoughts included, divided by the same count when the teacher serves every step. Conversations that end in an infrastructure error are left out of this count.

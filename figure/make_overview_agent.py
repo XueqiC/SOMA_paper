@@ -74,5 +74,6 @@ for kind, label, ls in (("S", "student step", "-"), ("T", "teacher step", "-"), 
     t = ax.text(lx + 0.22, ly + 0.065, label, ha="left", va="center", fontsize=FS - 0.5)
     lx += 0.22 + 0.066 * len(label) + 0.12
 print("x_end", round(x, 2), "legend_end", round(lx, 2))
-fig.savefig("/dev/shm/soma_agent/paperwork/paper/figure/overview_agent.pdf", bbox_inches="tight", pad_inches=0.01)
-fig.savefig("/dev/shm/soma_agent/paperwork/figsrc/overview_agent.png", dpi=220, bbox_inches="tight", pad_inches=0.01)
+import sys  # usage: python make_overview_agent.py [out.pdf]
+out = sys.argv[1] if len(sys.argv) > 1 else "overview_agent.pdf"
+fig.savefig(out, bbox_inches="tight", pad_inches=0.01)
