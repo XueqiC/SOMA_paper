@@ -7,15 +7,12 @@ A multi-turn dialogue prefix of length $k$ is $\mathcal{D}_k=\{(q_1,a_1),\ldots,
 \subsection{Token Usage Across Turns}
 \label{sec:long_tail}
 
-\begin{wrapfigure}[14]{r}{0.42\textwidth}
-  \vspace{-11pt}
-  \centering
-  \includegraphics[width=0.419\textwidth]{figure/long_tail.pdf}
-  \vspace{-18pt}
-  \caption{Average token count per turn, normalized by Turn~1, on four dialogue datasets: usage drops after the early turns and forms a long tail.}
-  \vspace{-11pt}
-  \label{fig:longtail-token-decay}
-\end{wrapfigure}
+\begin{figure}[t]
+    \centering
+  \includegraphics[width=\columnwidth]{figure/long_tail.pdf}
+    \caption{Average token count per turn, normalized by Turn~1, on four dialogue datasets: usage drops after the early turns and forms a long tail.}
+    \label{fig:longtail-token-decay}
+\end{figure}
 Standard serving processes each new request together with the entire history, so the cost of a turn grows with the length of the conversation. The amount of \emph{new} information in a turn, however, need not grow at all. We therefore first study token usage across turns.
 
 

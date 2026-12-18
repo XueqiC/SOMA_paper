@@ -402,7 +402,7 @@ This appendix provides supporting results that complement the main experiments: 
 
 The main text reports the amortized break-even analysis and throughput. Here we provide the dataset-level token results for both model families. Figure~\ref{fig:app_token_costs} shows that \rev{SOMA uses the fewest tokens per dialogue on 11 of the 12 dataset--family pairs. The exception is Craigslist with LLaMA, where Original uses 3\% fewer}. The reason is that after switching, SOMA serves later turns with the adapted surrogate and a compressed context rather than repeatedly sending the full growing history. This avoids the large token cost of Original and History-Prefix while retaining stronger response similarity than directly using the unadapted surrogate.
 
-\begin{figure}[t]
+\begin{figure*}[t]
   \centering
   \begin{minipage}[t]{0.49\textwidth}
     \centering
@@ -419,7 +419,7 @@ The main text reports the amortized break-even analysis and throughput. Here we 
   \vspace{-1mm}
   \caption{Average tokens per dialogue across six datasets. SOMA reduces token usage by avoiding repeated full-history serving after switching.}
   \label{fig:app_token_costs}
-\end{figure}
+\end{figure*}
 
 \subsection{Warm-Start Length and Switching}
 \label{sec:app_switch}
@@ -431,12 +431,12 @@ The main text (Figure~\ref{fig:app_switching}) reports how final similarity depe
 
 Finally, we examine how the variance of surrogate--teacher similarity changes with the warm-start window \(W\). For each dataset, we compute the empirical standard deviation across dialogues at each truncation point. Figure~\ref{fig:variance} shows that variance decreases as \(W\) grows: early turns are highly variable, while larger warm-start windows enter a more stable regime. This trend is consistent with the concentration behavior used in Lemma~\ref{lem:warmstart} and the switching bound in \rev{Proposition}~\ref{thm:detection}. In other words, early turns provide the largest information gain, while later warm-start turns mainly reduce uncertainty until the switching decision becomes stable.
 
-\begin{figure}[t]
+\begin{figure*}[t]
   \centering
   \includegraphics[width=0.78\textwidth]{figure/variance_vs_W.pdf}
   \caption{Variance of response similarity versus warm-start window \(W\). Larger warm-start windows reduce variance and support more stable switching decisions.}
   \label{fig:variance}
-\end{figure}
+\end{figure*}
 
 
 \section{Design and Serving Rationale}
@@ -465,12 +465,3 @@ A LoRA adapter of rank $r$ on the attention and MLP projections of LLaMA-2-7B ha
 \label{sec:broader_impact}
 
 SOMA aims to reduce the cost and latency of multi-turn LLM serving by replacing repeated large-model inference with session-local surrogate serving. This can make interactive LLM systems more efficient, accessible, and environmentally sustainable. At the same time, using a smaller surrogate may introduce quality degradation if the dialogue leaves the learned local state, especially in high-stakes settings such as healthcare~\citep{li2026llmclinicalgraphstructure, yu2026health}, legal, or financial assistance. SOMA mitigates this risk through semantic acceptance and drift-aware rollback, but deployment should still include monitoring, conservative thresholds, and human oversight where errors may cause harm. Since SOMA uses dialogue history for local adaptation, practical deployments should also apply data minimization, retention limits, and privacy-preserving processing of the dialogue history.
-
-
-
-\section{Limitations and Future Work}
-\label{sec:limitations}
-
-SOMA has several limitations. First, the surrogate's capacity limits how closely it can match the original model. When the small--large model gap is very large, some behaviors cannot be recovered by session-local adaptation alone. Second, soft-prompt mining requires access to the surrogate tokenizer and embedding space, which makes SOMA harder to deploy in strict black-box API settings. Third, SOMA is designed for locally coherent dialogues. Abrupt topic changes, noisy warm-start windows, or strong paraphrase shifts can weaken the learned local directions, although the drift gate is designed to reduce persistent degradation. Finally, SOMA introduces a one-time warm-start cost, so it is most suitable for medium-to-long sessions where post-switch savings can amortize the initial adaptation overhead. \rev{Two further limitations concern evaluation. The same continuous centroid statistic detects gradual drift and abrupt shifts, yet our stress test covers only abrupt shifts (Figure~\ref{fig:operating}(c)), and quality may degrade before the rollback margin is exhausted. We also have not compared SOMA with a History-FT variant weighted by raw output divergence, or with uniformly sampled local turns under the same LoRA budget (Appendix~\ref{sec:app_rationale}). The added value of prompt mining over such simpler weightings therefore rests on the component ablation alone.}
-
-Future work can improve SOMA along several directions. Better drift detectors could make rollback more reliable under topic shifts. Approximate mining methods could reduce the need for internal surrogate access. Multi-region adaptation could support conversations with multiple topics, and privacy-preserving mining could make the method safer for sensitive dialogue settings. Another promising direction is to amortize soft-prompt search across related sessions and extend SOMA to multimodal serving, where early turns often carry images or documents.

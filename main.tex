@@ -1,24 +1,25 @@
-\documentclass{article} % For LaTeX2e
-% ICLR 2027 conference style (double-blind submission). Do NOT uncomment
-% \iclrfinalcopy before acceptance; the style prints "Anonymous authors"
-% in the author block as long as it stays commented out.
-\usepackage{iclr2027_conference,times}
+\documentclass[11pt]{article}
+% ACL Rolling Review (January 2027 cycle, ACL 2027). Official ACL style files
+% (github.com/acl-org/acl-style-files); "review" = anonymized with line numbers.
+% Use "final" for the camera-ready version and "preprint" for arXiv.
+\usepackage[review]{acl}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{inconsolata}
 
-\usepackage[utf8]{inputenc} % allow utf-8 input
-\usepackage[T1]{fontenc}    % use 8-bit T1 fonts
-\usepackage{hyperref}       % hyperlinks
 \usepackage{url}            % simple URL typesetting
 \Urlmuskip=0mu plus 1mu\relax % let long URLs stretch at their break points instead of overrunning the margin
 \usepackage{booktabs}       % professional-quality tables
 \usepackage{amsfonts}       % blackboard math symbols
 \usepackage{nicefrac}       % compact symbols for 1/2, etc.
-\usepackage{microtype}      % microtypography
 \usepackage{xcolor}
 \usepackage{multirow}
 \usepackage{enumitem}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{graphicx}
-\usepackage{wrapfig}
 \usepackage{subcaption}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -37,21 +38,15 @@
 \theoremstyle{problem}
 \newtheorem{problem}[theorem]{Problem}
 
-% Revision marker for changes made in the ICLR 2027 revision (review-driven).
-% Set to \newcommand{\rev}[1]{#1} before submission to remove the red color.
+% Revision marker (no-op; set to {\color{red}#1} to show revision marks).
 \newcommand{\rev}[1]{#1}% revision marks removed for submission (was {\color{red}#1})
 % line colours of the MT-Bench-101 radar (Figure 5c), used in its caption key
 \definecolor{radarsur}{HTML}{B7C7C3}\definecolor{radarhp}{HTML}{A1B4B0}\definecolor{radarft}{HTML}{8A9D99}\definecolor{radarsoma}{HTML}{4E9588}% shared method colours (figure/src/paper_style.py)
 
 \title{SOMA: Efficient Multi-turn LLM Serving via Small Language Model}
 
-% Authors must not appear in the submitted version. The ICLR style replaces
-% the author block with "Anonymous authors / Paper under double-blind review"
-% while \iclrfinalcopy is commented out. Fill in the real author list only
-% for the camera-ready version.
-\author{Anonymous authors}
-
-%\iclrfinalcopy % Uncomment for camera-ready version, but NOT for submission.
+% The review option anonymizes the author block; fill in authors for the final version.
+\author{Anonymous ACL submission}
 
 \begin{document}
 \maketitle
@@ -70,14 +65,11 @@ Large Language Models (LLMs) are increasingly deployed in multi-turn dialogue se
 \input{related}
 \input{conclusion}
 
-% ICLR 2027: AI use statement (required), Ethics statement and Reproducibility
-% statement go at the end of the main text, before the references, and do not
-% count toward the 9-page limit.
-\input{statements}
+\input{statements}% Limitations (required by ARR) and Ethical Considerations
 
 {\setlength{\emergencystretch}{2em}% avoid long URLs overrunning the margin
 \bibliography{ref}}
-\bibliographystyle{iclr2027_conference}
+% acl.sty sets the bibliography style (acl_natbib)
 
 \appendix
 \newpage

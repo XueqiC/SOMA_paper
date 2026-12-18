@@ -1,11 +1,13 @@
-% ICLR 2027 statements. Placed at the end of the main text, before the
-% references; none of these count toward the page limit.
+% ARR: the Limitations section is required, comes after the conclusion and before the
+% references, and does not count toward the page limit. Ethical considerations are encouraged.
+% (The ICLR AI-use statement goes to the Responsible NLP checklist instead.)
 
-\subsection*{AI use statement}
-We used generative AI tools to polish the writing and to help with parts of the evaluation and plotting code. The research itself is the authors' own work, and the authors checked all AI-assisted text and code and take full responsibility for this paper.
+\section*{Limitations}\label{sec:limitations}
 
-\subsection*{Ethics statement}
-This work uses public benchmarks under their licenses and involves no human subjects or new personal data. A smaller surrogate may lower response quality when a conversation drifts, especially in high-stakes domains, so deployments should keep monitoring, conservative thresholds, and privacy-preserving handling of dialogue history (Appendices~\ref{sec:broader_impact} and~\ref{sec:limitations}).
+SOMA has several limitations. First, the surrogate's capacity limits how closely it can match the original model. When the small--large model gap is very large, some behaviors cannot be recovered by session-local adaptation alone. Second, soft-prompt mining requires access to the surrogate tokenizer and embedding space, which makes SOMA harder to deploy in strict black-box API settings. Third, SOMA is designed for locally coherent dialogues. Abrupt topic changes, noisy warm-start windows, or strong paraphrase shifts can weaken the learned local directions, although the drift gate is designed to reduce persistent degradation. Finally, SOMA introduces a one-time warm-start cost, so it is most suitable for medium-to-long sessions where post-switch savings can amortize the initial adaptation overhead. \rev{Two further limitations concern evaluation. The same continuous centroid statistic detects gradual drift and abrupt shifts, yet our stress test covers only abrupt shifts (Figure~\ref{fig:operating}(c)), and quality may degrade before the rollback margin is exhausted. We also have not compared SOMA with a History-FT variant weighted by raw output divergence, or with uniformly sampled local turns under the same LoRA budget (Appendix~\ref{sec:app_rationale}). The added value of prompt mining over such simpler weightings therefore rests on the component ablation alone.}
 
-\subsection*{Reproducibility statement}
-An anonymized implementation of SOMA with scripts for the main experiments is available at \url{https://anonymous.4open.science/r/SOMA-4175}. Appendix~\ref{sec:app_dataset} and the following subsections describe the datasets, filtering, baselines, hyperparameters, judge protocol, and software versions, and Appendix~\ref{sec:app_proof} states the assumptions and proofs of all theoretical results.
+Future work can improve SOMA along several directions. Better drift detectors could make rollback more reliable under topic shifts. Approximate mining methods could reduce the need for internal surrogate access. Multi-region adaptation could support conversations with multiple topics, and privacy-preserving mining could make the method safer for sensitive dialogue settings. Another promising direction is to amortize soft-prompt search across related sessions and extend SOMA to multimodal serving, where early turns often carry images or documents.
+
+\section*{Ethical Considerations}
+
+This work uses public benchmarks under their licenses and involves no human subjects or new personal data. A smaller surrogate may lower response quality when a conversation drifts, especially in high-stakes domains, so deployments should keep monitoring, conservative thresholds, and privacy-preserving handling of dialogue history (Appendix~\ref{sec:broader_impact} and the Limitations section).
