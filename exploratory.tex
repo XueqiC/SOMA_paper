@@ -1,13 +1,15 @@
 \section{Exploratory Study}\label{sec:explore}
 % Numbers below: v1 student (soma_loni_v1s522) vs teacher, LONI x8; classes from rsi agent/code/failure_anatomy.py (same as Figure 2).
+% Takeover probe: soma_loni_v1s522_studentw / _studentwc retail, agent/reports/wgate_2026-12-18 (anatomy.json, routes.txt).
 % TODO(claude): recompute with the final student before submission and regenerate the failure figure.
+% TODO(claude): these runs use the TEST tasks, so the events were chosen on test data. Repeat the study on train-split tasks (asked the user 12-18).
 
 Before designing the serving rule, we ask where a distilled student fails when it serves alone. We run the teacher and a student trained with the recipe of \S\ref{sec:distill} for eight trials on every test task of the retail and airline domains, and assign each failed conversation to the first matching class: an error loop, a wrong write (the agent called a write tool but the final database differs from the goal), a missing write (the goal requires a write the agent never made), or other. Figure~\ref{fig:anatomy} shows the result.
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth]{figure/failure_anatomy.pdf}
-  \caption{Outcomes of the teacher, the distilled student, and the base model on the test tasks (eight trials each, percent of conversations). Each failure is assigned to the first matching class. A wrong write means the agent called a write tool but the final database differs from the goal; a missing write means the goal needs a write the agent never made. Infrastructure errors are counted as other.}
+  \caption{Outcomes of the teacher, the distilled student, and the base model on the test tasks (eight trials each, percent of conversations). Each failure is assigned to the first matching class. A wrong write means the agent called a write tool but the final database differs from the goal; a missing write means the goal needs a write the agent never made. Other includes infrastructure errors.}
   \label{fig:anatomy}
 \end{figure}
 
@@ -15,6 +17,6 @@ Before designing the serving rule, we ask where a distilled student fails when i
 
 \noindent\textbf{Silent wrong writes.} On retail, the student fails 158 conversations. Only 49 of them contain any tool error, so most failures leave no error trace. Wrong writes account for 89 of them, against 50 for the teacher, while missing writes rise only from 59 to 68. Airline shows the same pattern, with wrong writes in 28\% of the student's conversations and 12\% of the teacher's. Most of the student's extra failures therefore come from writes that leave the database in the wrong state.
 
-\noindent\textbf{Writes are rare.} Write calls are a small fraction of the student's steps: 10.4\% on retail and 16.8\% on airline. A rule that lets the teacher make every database change therefore leaves most steps to the student.
+\noindent\textbf{The write step is too late.} A natural remedy is to let the teacher make every database change. We test it on retail by handing a student-served segment to the teacher whenever the student proposes a write call. Wrong writes fall from 89 to 63, but missing writes rise from 68 to 91, and the number of successful conversations stays at 161 of 320. In 26\% of these takeovers the teacher does not write at all and replies to the user instead. By this point the user has already approved a plan that the student wrote. The policies of both domains require the agent to list the action details and to obtain explicit confirmation from the user before any database change, so the plan is fixed one turn earlier. When the teacher also takes over the steps in which the student asks for this confirmation, wrong writes fall to 41 and successful conversations rise to 198.
 
-These observations suggest two events that a serving rule can watch at no extra cost: a tool error, which precedes the error loops, and a write proposal, which is where the silent failures happen. Section~\ref{sec:handback} builds the serving rule on them.
+These observations suggest two moments at which a small agent should ask for help: after a tool error, which precedes the error loops, and before it asks the user to confirm an action, which is where a wrong database change is often settled. Both are visible without any learned predictor, and Section~\ref{sec:handback} builds the serving rule on them.

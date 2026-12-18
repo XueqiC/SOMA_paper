@@ -59,9 +59,9 @@ def seg(steps, q):
 def sep():
     ax.plot([x - 0.065] * 2, [0.22, 1.50], color="#a8a8a8", lw=0.5, ls=(0, (2, 2)))
 note = dict(ha="center", va="top", fontsize=FS - 0.5, linespacing=1.1)
-p1 = seg([("S", "S", "-"), ("S", "S", "-")], "$q_1$"); sep()
-p2 = seg([("S", "S", "-"), ("E", "S", "--"), ("T", "T", "-"), ("T", "T", "-")], "$q_2$"); sep()
-ax.text(p2[1] + cw / 2, yA - 0.06, "write\nproposal", color="#8a4b1e", **note)
+p1 = seg([("S", "S", "-"), ("S", "S", "-"), ("S", "S", "-")], "$q_1$"); sep()
+p2 = seg([("S", "S", "-"), ("E", "S", "--"), ("T", "T", "-")], "$q_2$"); sep()
+ax.text(p2[1] + cw / 2, yA - 0.06, "asks user\nto confirm", color="#8a4b1e", **note)
 p3 = seg([("S", "S", "-"), ("T", "T", "-"), ("T", "T", "-")], "$q_3$"); sep()
 ax.text(p3[0] + cw / 2, yA - 0.06, "tool\nerror", color="#8a4b1e", **note)
 box(p3[0] + cw - 0.075, yA + ch - 0.075, 0.15, 0.15, "!", "E", fs=FS - 1, r=0.03)
