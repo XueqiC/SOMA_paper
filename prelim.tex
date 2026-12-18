@@ -4,7 +4,7 @@
 
 A multi-turn dialogue prefix of length $k$ is $\mathcal{D}_k=\{(q_1,a_1),\ldots,(q_k,a_k)\}$, where $q_t$ is the user query at turn $t$ and $a_t$ is the model response. We write $F$ for the original model, a black-box LLM as in MLaaS, and $G$ for the small surrogate; the response of $M\in\{F,G\}$ at turn $t$ is $a_t^M$. \rev{We write $S_t=\mathcal D_{t-1}\oplus q_t$ for the dialogue state at turn $t$, i.e., the history followed by the new query.} A soft prompt of length $L$ is a matrix $\mathbf{P}\in\mathbb{R}^{L\times d}$. Appendix~\ref{sec:notation} lists all symbols used in the paper.
 
-\subsection{Exploring Token--Turn Patterns in Multi-Turn LLM Dialogues}
+\subsection{Token Usage Across Turns}
 \label{sec:long_tail}
 
 \begin{wrapfigure}[14]{r}{0.42\textwidth}
@@ -23,7 +23,7 @@ We examine four representative settings, which together cover different speaker 
 
 Figure~\ref{fig:longtail-token-decay} shows a consistent long-tail pattern. Early turns are token-heavy because they introduce the task, the topic, the constraints, and the speaker's intent; later turns are much shorter and settle at a low, stable level. ShareGPT and ReMeDi peak at the opening turn, whereas Craigslist and Multi-Character peak shortly after it, once the negotiation or role-play is set up. Shorter does not mean independent: many later turns are local updates to an established dialogue state, so the marginal new input shrinks while standard serving keeps re-processing the full prefix. This mismatch motivates an adaptive strategy: let the original model establish the early dialogue state, and hand subsequent turns to a cheaper surrogate for as long as they stay within that state.
 
-\subsection{Local Manifold Approximation for Multi-Turn Dialogues}
+\subsection{Local Manifold Approximation}
 
 The long-tail pattern creates an opportunity for surrogate serving, but a naive substitution is unreliable. A later turn is short because the preceding dialogue supplies much of its meaning, so a surrogate that is misaligned with the original model under that prefix can give fluent but drifting answers.
 

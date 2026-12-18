@@ -102,7 +102,7 @@ $\widehat{\mathsf G}_B$ & \rev{Average gap of the adapted surrogate on a held-ou
 \end{tabular}
 \end{table}
 
-\section{Related Work}\label{sec:related}
+\section{Extended Related Work}\label{sec:related_ext}
 
 \textbf{Efficient LLM for Multi-turn Dialogues.} Recent efforts to improve multi-turn LLM serving efficiency fall into two main paradigms. The first involves \textbf{single-model approaches} that reduce context length or reuse computation. These include \textit{summarization and context compression}~\citep{wang2025recursively, chen2024compress, xiao2024efficient}, \textit{memory augmentation}~\citep{melz2023enhancing, gutierrez2024hipporag}, and \textit{caching and attention reuse}, \rev{such as CachedAttention~\citep{gao2024cost}, prompt caching~\citep{anthropic_prompt_caching_2024}, resource-aware multi-turn scheduling~\citep{jeong2025accelerating}, isolated per-turn KV compression in FlowKV~\citep{liu2025flowkv}, and adaptive prefill sparsification with progressive KV compression in LoopServe~\citep{li2025loopserve}}. While effective in lowering per-turn cost, these methods still rely on repeated large-model inference, which also leads to high API expenses, latency, and GPU demand. Moreover, they may truncate or underutilize dialogue context, harming performance on complex tasks. The second paradigm adopts \textbf{multi-model approach}, using smaller models for simple queries and escalating difficult ones to larger LLMs~\citep{behera2025towards, ding2024hybrid}, typically via model routing~\citep{shnitzer2023large, ong2024routellmlearningroutellms, cheng2026latentrouter}\rev{, multi-round routing and aggregation learned with reinforcement learning~\citep{zhang2025routerr1},} and distillation~\citep{hinton2015distilling, cheng2026read}. However, pre-trained small models often generalize poorly on complex multi-turn dialogues, while switching models adds inefficiency. 
 
@@ -421,7 +421,7 @@ The main text reports the amortized break-even analysis and throughput. Here we 
   \label{fig:app_token_costs}
 \end{figure}
 
-\subsection{Warm-Start Length and Switching Behavior}
+\subsection{Warm-Start Length and Switching}
 \label{sec:app_switch}
 
 The main text (Figure~\ref{fig:app_switching}) reports how final similarity depends on the switch point. The sweep uses warm-start windows \(W\in[1,15]\) and measures the final response similarity after switching. Once the curve flattens, adding more warm-start turns brings little quality gain but delays the efficiency benefit, so short warm starts suffice for general or goal-anchored chats, while compositional reasoning and multi-party dialogues need more evidence before switching.
@@ -439,7 +439,7 @@ Finally, we examine how the variance of surrogate--teacher similarity changes wi
 \end{figure}
 
 
-\section{Design Rationale and Serving Considerations}
+\section{Design and Serving Rationale}
 \label{sec:app_rationale}
 \rev{This section collects design questions raised in review that the main text only touches on.
 

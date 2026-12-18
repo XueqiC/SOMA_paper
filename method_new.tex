@@ -1,4 +1,4 @@
-\section{SOMA: Local Manifold Approximation via Soft Prompts}\label{sec:method}
+\section{The SOMA Framework}\label{sec:method}
 
 \begin{figure}[!t]
   \centering
@@ -95,7 +95,7 @@ The complete prompt-mining objective for a minibatch of warm-start turns $\mathc
 \end{equation}
 We minimize Eq.~\ref{eq:prompt-final} with AdamW and gradient clipping while all weights of $G$ stay frozen. \rev{Neighbors are precomputed once by nearest-neighbor search over normalized token embeddings}, and $\bar{\boldsymbol e}_{t,i}$ uses a top-$m$ truncation of $\Pi_{t,i}(\mathbf P)$, so the per-step overhead is linear in the number of teacher-prefix positions and scales with $k+m$ rather than with the vocabulary size $|\mathcal V|$.
 
-\subsection{Localized Fine-Tuning, Switching, and Rollback}\label{sec:ft-switch}
+\subsection{Fine-Tuning, Switching, and Rollback}\label{sec:ft-switch}
 
 \rev{Each warm-start turn receives an anchoring score, its largest residual mining loss over the candidate prompts, $r_t=\max_{\mathbf P\in\mathcal P_{\mathrm{cand}}}\mathcal L_{\mathrm{sem\_exp}}(\mathbf P;\mathcal D_{t-1},q_t)$. Because $\mathcal L_{\mathrm{sem\_exp}}$ grows with the probability that $G$ assigns to $F$'s tokens and their neighbors, a large $r_t$ indicates that $G$ still predicts $F$'s response after a probe has pushed it away, which suggests that the response is anchored in the dialogue state. The training set $\mathcal H$ holds the warm-start turns with $F$'s responses, weighted by $r_t$. Anchored responses tend to carry the topic, constraints, and style that later turns share. Fragile ones often carry turn-specific content that can dominate a fit on $W$ examples, a concern that also motivates small-loss selection~\citep{han2018coteaching} and self-paced learning~\citep{kumar2010selfpaced}.}
 
