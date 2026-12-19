@@ -27,8 +27,8 @@
 
 \section{Serving and Evaluation Details}\label{sec:app_eval}
 
-\noindent\textbf{Detecting confirmation requests.} A student step counts as a confirmation request if it has no tool call and its text contains, ignoring case, the word \emph{yes} or \emph{proceed}, a word that starts with \emph{confirm}, or one of the phrases \emph{go ahead}, \emph{shall I}, and \emph{would you like me to}. When the student serves alone on the test tasks, the pattern matches 93\% of its text replies that come right before a write call on retail and 84\% on airline. It also matches 22\% and 17\% of the other text replies, so about half of the matches do not precede a write. In total it matches 15.5\% of the student's steps on retail and 10.9\% on airline.
-% Source: v1s522 student-only test runs, recomputed 2026-12-18.
+\noindent\textbf{Detecting confirmation requests.} A student step counts as a confirmation request if it has no tool call and its text contains, ignoring case, the word \emph{yes} or \emph{proceed}, a word that starts with \emph{confirm}, or one of the phrases \emph{go ahead}, \emph{shall I}, and \emph{would you like me to}. When the student serves alone on the training tasks, the pattern matches 90\% of its text replies that come right before a write call on retail and 87\% on airline. It also matches 24\% and 25\% of the other text replies, so more than half of the matches do not precede a write. In total it matches 16.0\% of the student's steps on retail and 14.5\% on airline.
+% Source: v1s522 on the train split (soma_loni_v1s522_full_*_train4), 2026-12-18.
 
 \noindent\textbf{Write tools.} $\tau^2$-bench marks every tool as read, write, or generic. The failure classes of \S\ref{sec:explore} and the write-takeover probe use these marks. Retail has seven write tools, which cancel an order, exchange or return delivered items, change the address, items, or payment of a pending order, and change a user's address. Airline has six, which book or cancel a reservation, change its flights, passengers, or baggage, and send a certificate to the customer.
 

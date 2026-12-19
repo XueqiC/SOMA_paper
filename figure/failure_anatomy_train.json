@@ -1,0 +1,33 @@
+{
+ "teacher|retail": {
+  "n": 296,
+  "success": 168,
+  "missing_write": 64,
+  "other": 17,
+  "wrong_write": 47
+ },
+ "student|retail": {
+  "n": 296,
+  "success": 122,
+  "other": 16,
+  "wrong_write": 88,
+  "missing_write": 69,
+  "infra": 1
+ },
+ "teacher|airline": {
+  "n": 120,
+  "success": 97,
+  "wrong_write": 16,
+  "missing_write": 5,
+  "other": 2
+ },
+ "student|airline": {
+  "n": 120,
+  "success": 66,
+  "missing_write": 13,
+  "wrong_write": 33,
+  "error_loop": 4,
+  "infra": 3,
+  "other": 1
+ }
+}
