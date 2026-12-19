@@ -25,6 +25,12 @@
 
 \noindent\textbf{Software.} Training and serving use vLLM 0.27.1, PyTorch 2.13.0, and Transformers 5.14.1, and training uses PEFT 0.21.2.
 
+\section{Tracing Values Across Turns}\label{sec:app_trace}
+
+Figure~\ref{fig:dependence} uses the conversations that $\tau^2$-bench publishes for Claude 3.7 Sonnet, GPT-4.1, GPT-4.1 mini, and o4-mini, restricted to the training tasks, and conversations of Gemma-4-26B-A4B-it on the 800 multi-turn tasks of BFCL. So that every point averages the same conversations, we keep those with at least eight turns on retail (250 of 1,184) and airline (71 of 480), ten on telecom (724 of 1,184), and five on BFCL (314 of 800). We apply no filter on dependence.
+
+A value is an e-mail address, a path or file name, an identifier in snake case or camel case, a word followed by a number, or any token of at least three characters that contains a digit. A value in the agent's text or tool arguments counts as earlier if a previous turn contains it and the current user message and tool results do not. It counts as current if the current user message or tool results contain it. Values that appear in neither place, for example values from the policy, are left out. The share at a turn is the number of earlier values divided by the number of earlier and current values, averaged over the conversations with at least one such value in that turn. The pattern misses names and other plain words, so the share only describes values of these forms.
+
 \section{Serving and Evaluation Details}\label{sec:app_eval}
 
 \noindent\textbf{Detecting confirmation requests.} A student step counts as a confirmation request if it has no tool call and its text contains, ignoring case, the word \emph{yes} or \emph{proceed}, a word that starts with \emph{confirm}, or one of the phrases \emph{go ahead}, \emph{shall I}, and \emph{would you like me to}. When the student serves alone on the training tasks, the pattern matches 90\% of its text replies that come right before a write call on retail and 87\% on airline. It also matches 24\% and 25\% of the other text replies, so more than half of the matches do not precede a write. In total it matches 16.0\% of the student's steps on retail and 14.5\% on airline.
