@@ -2,7 +2,6 @@
 % TRAIN split only. Teacher: soma_teach_*_train_55702754 (4 trials); student: the FIRST-STAGE student, soma_loni_v3tbs0s522_full_*_train4 (4 trials).
 % Numbers: agent/code/explore_nums.py -> agent/reports/train_2026-12-18/{explore_nums_c.txt, anatomy_train_c.json} (recomputed 2026-12-22;
 % the earlier draft used the student without a thinking budget, v1s522). The second stage is motivated by this study, so it must not use the second-stage student.
-% TODO(claude): point "\S ablation" to the RQ4 subsection once it exists.
 
 Before designing the serving rule, we ask where the tokens of a conversation go and how conversations fail when a distilled student serves alone. We use the 104 training tasks for this study, so the rule is not chosen on test data. We compare the teacher's four conversations per task with four conversations of the student after the first training stage (\S\ref{sec:distill}). The student has seen teacher steps from 80 of these tasks, so its success rate here does not measure generalization, and we only study how it fails. Figure~\ref{fig:anatomy} assigns each failed conversation to the first matching class: an error loop, a wrong write (the agent called a write tool but the final database differs from the goal), a missing write (the goal requires a write the agent never made), or other.
 
