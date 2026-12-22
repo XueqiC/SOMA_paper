@@ -23,6 +23,9 @@ where $D_j = \mathrm{KL}\big(\pi_S(\cdot \mid h, y_{<j}) \,\|\, \pi_T(\cdot \mid
 
 \noindent\textbf{Thinking budget.} A small model can keep thinking without reaching an action, and such a sample ends at the length limit and is dropped. We therefore cap the thought at 2,048 tokens while the student samples. When an open thought reaches the cap, the sampler inserts the end-of-thought token, and the student continues with its reply or tool call. The inserted token is not the student's choice, so we leave it out of the loss. The student still learns from the reply or tool call that follows.
 
+% Source: agent/code/build_round.py (ctrl file), runs/p1/E2B_r1v1_ctrl/config.json (init = first-stage step522, 522 updates).
+\noindent\textbf{Second stage.} Two kinds of states are rare among the training states and matter for the student: states that follow a tool error, after which the student often fails, and states at which the agent asks the user to confirm an action, where the plan of a later write is settled (\S\ref{sec:explore}). After a first stage of two passes over the training states, we continue from its adapter for the same number of updates on a weighted draw of these states. A state directly after a tool error counts three times, a state at which the teacher asks for a confirmation counts twice, and every other state counts once. Validation tasks decide which of the two students we use (\S\ref{sec:settings}).
+
 \subsection{Event-Triggered Handback}\label{sec:handback}
 
 \noindent\textbf{Serving rule.} The student opens every segment. Before each step $t$ of a student-served segment, \method{} checks a set of events $\mathcal{E}$. If an event fires, the teacher generates step $t$, and the student serves again from step $t+1$. One teacher step can replace a failing call or a premature confirmation request, and returning control at once limits the teacher's work to the steps at which an event fired.
