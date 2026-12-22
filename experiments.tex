@@ -1,6 +1,6 @@
 \section{Experiments}\label{sec:exp}
 
-We evaluate \method{} on multi-turn customer-service tasks and answer the following research questions. \textbf{RQ1:} How much of the teacher's success does on-policy distillation recover, compared with distillation on teacher trajectories? \textbf{RQ2:} At the same teacher cost, does event-triggered handback reach higher success than other switching rules and than mixing whole conversations? \textbf{RQ3:} Which failures of the student does handback remove? \textbf{RQ4:} How much does each design choice contribute? \textbf{RQ5:} Does the advantage hold when all of $k$ repeated trials must succeed? \textbf{RQ6:} Can a learned router time the switches better than the events?
+We evaluate \method{} on multi-turn customer-service tasks and answer the following research questions. \textbf{RQ1:} How much of the teacher's success does on-policy distillation recover, compared with distillation on teacher trajectories? \textbf{RQ2:} Does event-triggered handback reach a higher $\text{pass}^k$ than other switching rules and than mixing whole conversations at the same teacher cost? \textbf{RQ3:} Which failures of the student does handback remove? \textbf{RQ4:} How much does each design choice contribute? \textbf{RQ5:} Can a learned router time the switches better than the events?
 % TODO(claude): keep the RQ list in sync with the final result subsections.
 
 \subsection{Experimental Settings}\label{sec:settings}
