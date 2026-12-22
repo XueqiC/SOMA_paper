@@ -16,6 +16,6 @@ We evaluate \method{} on multi-turn customer-service tasks and answer the follow
 
 \noindent\textbf{Implementation.} We train the student for two epochs over the training states with batch size 8 and learning rate $10^{-4}$ (522 updates) on one NVIDIA B200 GPU, and for 522 further updates in the second stage (\S\ref{sec:distill}). We select the final student on 30 validation tasks from the train split with 16 trials per task. The student of the second stage reaches a $\text{pass}^1$ of 0.579 there and the student of the first stage 0.533, so we use the former, although the 95\% interval of the difference, $[-0.006, +0.098]$, includes zero. The student samples with vLLM~\citep{kwon2023vllm} inside the training loop, and samples longer than 3,072 tokens are dropped. At serving time the teacher, the student, and the user simulator run on vLLM servers on NVIDIA A100 GPUs, and every method uses the same server configuration and seeds. Appendix~\ref{sec:app_train} and Appendix~\ref{sec:app_eval} give the full configuration.
 
-% Result subsections for RQ1 to RQ5 go here once the test-set runs are in (LONI 1282153, 1282154, 1282189).
+\input{exp_results}
 
 \input{exp_router}

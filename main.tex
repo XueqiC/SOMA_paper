@@ -38,6 +38,9 @@
 \theoremstyle{problem}
 \newtheorem{problem}{Problem}% numbered on its own: Problem 1 (RAI A143)
 
+% generated table rows: the primitive input keeps booktabs rules next to the file working
+\makeatletter\newcommand{\rowinput}[1]{\@@input #1.tex }\makeatother
+
 % Revision marker (no-op; set to {\color{red}#1} to show revision marks).
 \newcommand{\rev}[1]{#1}% revision marks removed for submission (was {\color{red}#1})
 % line colours of the MT-Bench-101 radar (Figure 5c), used in its caption key
