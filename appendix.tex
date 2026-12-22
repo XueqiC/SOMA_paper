@@ -69,7 +69,8 @@ Figure~\ref{fig:turnprofile} shows where the tokens of the teacher's conversatio
 
 \section{Serving Results per Domain}\label{sec:app_results}
 
-% Rows: agent/code/make_test_tables.py REPORT.json routes (never typed by hand).
+% Rows: agent/code/make_test_tables.py REPORT.json routes (never typed by hand). Per-domain differences in the text below: test_report_r1ctrl.final.txt
+% (onerr1ecs - studentq-01237s pass^1 retail +0.072 [+0.016,+0.131], airline +0.019 [-0.056,+0.094]; onerr1ecs - random045 retail +0.025 [-0.041,+0.091], airline +0.044 [-0.062,+0.138]).
 \begin{table*}[t]
   \centering
   \caption{Serving methods on the test tasks with the final student (eight trials, in percent). The first columns repeat Table~\ref{tab:routes} and add the 95\% interval of the excess over conversation mixing, and the last two columns give $\text{pass}^1$ per domain. An asterisk marks an interval that excludes zero.}
@@ -86,7 +87,7 @@ Figure~\ref{fig:turnprofile} shows where the tokens of the teacher's conversatio
   \end{tabular}
 \end{table*}
 
-Table~\ref{tab:routes_full} extends Table~\ref{tab:routes} with the interval of the excess and with $\text{pass}^1$ per domain. Within one domain the excess of \method{} is 5.1 points $[-0.9, 11.6]$ on retail and 8.4 points $[0.0, 16.5]$ on airline, so we draw conclusions from both domains together.
+Table~\ref{tab:routes_full} extends Table~\ref{tab:routes} with the interval of the excess and with $\text{pass}^1$ per domain. Within one domain the excess of \method{} is 5.1 points $[-0.9, 11.6]$ on retail and 8.4 points $[0.0, 16.5]$ on airline, so we draw conclusions from both domains together. The comparison with the other switching rules also differs between the domains. \method{} exceeds confidence switching in $\text{pass}^1$ by 7.2 points $[1.6, 13.1]$ on retail and by 1.9 points $[-5.6, 9.4]$ on airline, and it exceeds random handback by 2.5 points $[-4.1, 9.1]$ and 4.4 points $[-6.2, 13.8]$.
 % excess onerr1ecs: retail +0.051 [-0.009,+0.116], airline +0.084 [+0.000,+0.165] (test_report_r1ctrl.partial2.txt)
 
 % Rows: agent/code/make_failure_table.py SHIFT.json SPEC (never typed by hand).
