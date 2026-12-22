@@ -28,7 +28,7 @@
 % requests, 1,359 others; one weighted pass = 2,003 items), agent/data/val_tasks.json, runs/p1/E2B_r1v1_ctrl/config.json.
 \noindent\textbf{Second stage.} The second stage starts from the adapter of the first stage and restarts the learning-rate schedule. It sets aside 20 further training tasks, 14 retail and 6 airline, which join the 10 held-out tasks as the 30 validation tasks for model selection. Of the remaining 1,669 states, 24 directly follow a tool error and 286 are states at which the teacher asks the user to confirm an action. We keep at most three states after a tool error per conversation. The states are drawn in shuffled passes in which each state appears as often as its weight, so one pass has 2,003 states. We draw 4,176 states, which gives 522 further updates with batches of 8.
 
-\noindent\textbf{Software.} Training and serving use vLLM 0.27.1, PyTorch 2.13.0, and Transformers 5.14.1, and training uses PEFT 0.21.2.
+\noindent\textbf{Software and hardware.} Training and serving use vLLM 0.27.1, PyTorch 2.13.0, and Transformers 5.14.1, and training uses PEFT 0.21.2. Training runs on one NVIDIA B200 GPU. The student samples with vLLM inside the training loop, and samples longer than 3,072 tokens are dropped. At serving time the teacher, the student, and the user simulator run on vLLM servers on NVIDIA A100 GPUs.
 
 \section{Measuring Context Dependence}\label{sec:app_trace}
 
