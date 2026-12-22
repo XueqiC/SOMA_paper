@@ -1,6 +1,6 @@
 \section{Experiments}\label{sec:exp}
 
-We evaluate \method{} on multi-turn customer-service tasks and answer the following research questions. \textbf{RQ1:} How much of the teacher's success does on-policy distillation recover for a small student, compared with distillation on teacher trajectories? \textbf{RQ2:} At the same teacher cost, does event-triggered handback reach higher success than random, fixed, and confidence-based switching and than mixing whole conversations? \textbf{RQ3:} Which failures of the student does each handback event remove? \textbf{RQ4:} How much does each design choice contribute? \textbf{RQ5:} Does the advantage of \method{} hold when the task requires every one of $k$ repeated trials to succeed?
+We evaluate \method{} on multi-turn customer-service tasks and answer the following research questions. \textbf{RQ1:} How much of the teacher's success does on-policy distillation recover for a small student, compared with distillation on teacher trajectories? \textbf{RQ2:} At the same teacher cost, does event-triggered handback reach higher success than random, fixed, and confidence-based switching and than mixing whole conversations? \textbf{RQ3:} Which failures of the student does each handback event remove? \textbf{RQ4:} How much does each design choice contribute? \textbf{RQ5:} Does the advantage of \method{} hold when the task requires every one of $k$ repeated trials to succeed? \textbf{RQ6:} Can a learned router that forecasts the student's gap time the switches better than the events?
 % TODO(claude): keep the RQ list in sync with the final result subsections.
 
 \subsection{Experimental Settings}\label{sec:settings}
@@ -15,3 +15,7 @@ We evaluate \method{} on multi-turn customer-service tasks and answer the follow
 % TODO(claude): confirm the confidence score definition once the conf route is implemented (mean logprob over which tokens).
 
 \noindent\textbf{Implementation.} We train the student for two epochs over the training states with batch size 8 and learning rate $10^{-4}$ (522 updates) on one NVIDIA B200 GPU. The student samples with vLLM~\citep{kwon2023vllm} inside the training loop, and samples longer than 3,072 tokens are dropped. At serving time the teacher, the student, and the user simulator run on vLLM servers on NVIDIA A100 GPUs, and every method uses the same server configuration and seeds. Appendix~\ref{sec:app_train} and Appendix~\ref{sec:app_eval} give the full configuration.
+
+% Result subsections for RQ1 to RQ5 go here once the test-set runs are in (LONI 1282153, 1282154 and the confidence-switch job).
+
+\input{exp_router}

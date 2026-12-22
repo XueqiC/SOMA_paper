@@ -45,3 +45,43 @@
 \noindent\textbf{Estimating $\text{pass}^k$ and confidence intervals.} With $c$ successes in $n=8$ trials of a task, $\binom{c}{k}/\binom{n}{k}$ is an unbiased estimate of the probability that $k$ independent trials all succeed, and $\text{pass}^k$ averages it over tasks. The bootstrap resamples tasks with replacement 4,000 times. Each resample uses the same tasks for the teacher, the base model, and every method, which makes differences between methods paired. We report the 2.5 and 97.5 percentiles.
 
 \noindent\textbf{Teacher cost.} Teacher cost counts the tokens that the teacher generates per conversation, thoughts included, divided by the same count when the teacher serves every step. Conversations that end in an infrastructure error are left out of this count.
+
+\section{Learned Router}\label{sec:app_router}
+% Sources: agent/code/onp_train.py (ValueHead; output 0, MSE on log1p of the detached mean reverse KL; vh_backprop false),
+% agent/code/routed_agent.py (switch_side, _decide_side), agent/code/router_small_calib.py and router_calib.py (thresholds),
+% agent/code/make_switch_plan.py (control), agent/data/switch_thresholds_v3tbs0s522.json,
+% agent/reports/router_2026-12-19/{switch_c_train4.txt, calib/calib.txt}.
+
+\noindent\textbf{Gap predictor.} During distillation the teacher scores every token of the student's sample, so the gap at each training state comes at no extra cost. Let $\bar{D}(h) = \frac{1}{|y|}\sum_{j} D_j$ be the mean per-token reverse KL of the student's sample $y$ at state $h$ (Eq.~\ref{eq:rkl}). A small head $g_\phi$ reads the student's final hidden state at the last token of $h$ and regresses $\log(1 + \bar{D}(h))$ with a squared error. The head has a layer normalization and one hidden layer of 256 units. A second output of the head, which predicts whether the student's action matches the teacher's, is not used by the router. The head is trained together with the adapter on detached hidden states, so it does not change the student. The predicted gap is $\hat{D}(h) = \exp(\max(g_\phi(h), 0)) - 1$. Scoring a state takes one forward pass of the student over the history and no generation.
+
+\noindent\textbf{Switching rule.} At the $i$-th user message, let $t_i$ be the first step after it. The router computes $m_i = \frac{1}{t_i} \sum_{t=1}^{t_i} \hat{D}(h_t)$, the mean predicted gap over the agent steps since the first user message, including the step about to be taken. The head scores every state from the student's view, whichever model served the step. A fixed opener serves the first segment. At every later user message, a teacher-served conversation moves to the student if $m_i < \tau_{\text{in}}$, and a student-served conversation returns to the teacher if $m_i > \tau_{\text{out}}$. Otherwise the serving side stays. The events of \S\ref{sec:handback} still hand single steps to the teacher inside a student-served segment.
+
+\noindent\textbf{Thresholds.} We fixed the threshold rule before any routed run. It uses 30 validation tasks and no success labels. In each domain, $\tau_{\text{in}}$ is the median of $m$ at the third user message in teacher conversations, and $\tau_{\text{out}}$ is the larger of $\tau_{\text{in}}$ and the 75th percentile of $m$ at the third user message in conversations served by the events alone. This gives $\tau_{\text{in}} = 0.2191$ and $\tau_{\text{out}} = 0.2335$ on retail and $0.3161$ and $0.3415$ on airline. With the teacher as the opener, 255 of the 296 retail conversations and 79 of the 120 airline conversations move to the student at some user message. With the student as the opener, 147 retail and 34 airline conversations return to the teacher.
+
+\noindent\textbf{Matched control.} The control of a routed run reuses its switching patterns. Tasks are put in a random order, and the conversation of a task in trial $r$ receives the sequence of serving sides of the task that lies a fixed nonzero shift further in this order, in the same trial. Each trial has its own shift. Every conversation is therefore a donor exactly once and never for its own task. A conversation with more user messages than its donor keeps the donor's last side.
+
+\begin{table*}[t]
+  \centering
+  \caption{A learned router and its matched control on the training tasks (four trials, student of the first training stage). Cost is the teacher cost in percent. Excess is $\text{pass}^1$ minus conversation mixing at the same cost, and the last column is the routed run minus its control. Both are computed over the two domains with task weights and carry 97.5\% bootstrap intervals, since two openers are tested.}
+  \label{tab:router}
+  \small
+  \begin{tabular}{lcccccc}
+    \toprule
+    & \multicolumn{2}{c}{Retail} & \multicolumn{2}{c}{Airline} & & \\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+    Serving rule & $\text{pass}^1$ & Cost & $\text{pass}^1$ & Cost & Excess over mixing & Router minus control \\
+    \midrule
+    Student alone & 0.389 & 0.0 & 0.525 & 0.0 & & \\
+    Teacher alone & 0.568 & 100.0 & 0.808 & 100.0 & & \\
+    Events only (\method{}) & 0.551 & 41.1 & 0.725 & 39.5 & $+0.088$ $[+0.038, +0.138]$ & \\
+    \midrule
+    Router, teacher opens & 0.564 & 66.9 & 0.775 & 68.4 & $+0.056$ $[+0.007, +0.105]$ & $+0.002$ $[-0.053, +0.055]$ \\
+    \quad Matched control & 0.568 & 65.9 & 0.758 & 69.7 & $+0.054$ $[+0.005, +0.101]$ & \\
+    Router, student opens & 0.584 & 59.3 & 0.767 & 54.4 & $+0.089$ $[+0.040, +0.136]$ & $-0.005$ $[-0.053, +0.043]$ \\
+    \quad Matched control & 0.595 & 56.1 & 0.758 & 55.0 & $+0.098$ $[+0.049, +0.144]$ & \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+\noindent\textbf{Result.} Table~\ref{tab:router} gives the runs behind \S\ref{sec:exp_router}. Relative to the events alone, the router raises $\text{pass}^1$ by $0.024$ $[-0.034, +0.082]$ with the teacher as the opener and by $0.036$ $[-0.022, +0.094]$ with the student, and it raises the teacher cost by 26.7 and 17.2 points. The AUC values of \S\ref{sec:exp_router} compare, within the same domain and user turn, the running average $m$ of conversations that later fail with that of conversations that succeed. Their 95\% bootstrap intervals over tasks are $[0.41, 0.58]$ for the first two user turns and $[0.50, 0.66]$ for turns three to five. On retail alone the two values are $0.51$ and $0.61$. On airline they are $0.41$ and $0.36$, and both intervals include $0.5$.
+
