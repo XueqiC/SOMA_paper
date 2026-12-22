@@ -51,6 +51,9 @@
 
 \noindent\textbf{Teacher cost.} Teacher cost counts the tokens that the teacher generates per conversation, thoughts included, divided by the same count when the teacher serves every step. Conversations that end in an infrastructure error are left out of this count.
 
+\noindent\textbf{Baseline parameters.} We fix the parameters of the serving baselines on the training tasks, with four trials per task, before any test run of the final student. Under \method{} the teacher serves 707 of the 3,685 agent steps there, 18.4\% on retail and 21.5\% on airline. When the student serves alone on the same tasks, it takes 3,643 steps, and the 19.2\% quantile of their confidence is $-0.1237$. Confidence switching uses this value as its threshold in both domains and hands back one step at a time, as \method{} does. For random handback we set $p$ to the teacher cost of \method{} on the training tasks, averaged over the tasks of both domains, which is 0.45. Conversation mixing needs no parameter, because we evaluate the mixing line at the measured cost of each method.
+% Source: agent/code/baseline_rule.py -> agent/reports/train_2026-12-18/baseline_rule_r1ctrl.txt (retail 500 of 2,724 steps, airline 207 of 961; p_seg 0.4487).
+
 \section{Learned Router}\label{sec:app_router}
 % Sources: agent/code/onp_train.py (ValueHead; output 0, MSE on log1p of the detached mean reverse KL; vh_backprop false),
 % agent/code/routed_agent.py (switch_side, _decide_side), agent/code/router_small_calib.py and router_calib.py (thresholds),
