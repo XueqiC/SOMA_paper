@@ -38,6 +38,17 @@
 
 \noindent\textbf{Result.} From the third part on, the 95\% bootstrap confidence interval of the mean lies above zero in every part that Figure~\ref{fig:dependence} shows, on all eight benchmarks. In the first two parts it includes zero or lies below it on AppWorld and WebShop. We also scored MultiWOZ 2.4~\citep{ye2022multiwoz}, which contains dialogues between two people and no tool calls. Its mean lies between $-4$\% and 5\%, so we do not claim the effect for this type of dialogue.
 
+\section{Token Profile of the Teacher's Conversations}\label{sec:app_profile}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figure/turn_profile.pdf}
+  \caption{Where the tokens of the teacher's conversations go on the training tasks. Top: new tokens per turn by source, averaged over the conversations with at least four turns, so every turn covers the same conversations. Bottom: share of agent steps and of generated tokens by step type. The pattern that detects confirmation steps (Appendix~\ref{sec:app_eval}) also matches a few identity checks.}
+  \label{fig:turnprofile}
+\end{figure}
+
+Figure~\ref{fig:turnprofile} shows where the tokens of the teacher's conversations go on the training tasks. The opening turn is light. The second turn adds the most new tokens in both domains, because the agent looks up records there. Tool results make up 78\% of all new tokens on retail and 73\% on airline, while user messages make up only 5\% and 7\%. The teacher never calls a write tool in the first turn, and 90\% of its write steps on retail and 86\% on airline fall in the third turn or later. By step type, requests for the user's confirmation are 17\% and 18\% of the teacher's steps but 40\% and 39\% of its generated tokens. Identity checks that the pattern also matches account for at most 1\% of the tokens.
+
 \section{Serving and Evaluation Details}\label{sec:app_eval}
 
 \noindent\textbf{Detecting confirmation requests.} A student step counts as a confirmation request if it has no tool call and its text contains, ignoring case, the word \emph{yes} or \emph{proceed}, a word that starts with \emph{confirm}, or one of the phrases \emph{go ahead}, \emph{shall I}, and \emph{would you like me to}. When the student serves alone on the training tasks, the pattern matches 91\% of its text replies that come right before a write call on retail and 89\% on airline. It also matches 19\% and 20\% of the other text replies, so more than half of the matches do not precede a write. In total it matches 14.9\% of the student's steps on retail and 13.1\% on airline.
