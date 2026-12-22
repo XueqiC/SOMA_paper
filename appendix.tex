@@ -1,6 +1,6 @@
 \section{Training Details}\label{sec:app_train}
 % Sources: agent/build_steps.py, agent/data/steps_{train,dev}.jsonl, runs/p1/*/config.json, code/onp_train.py (clip, AdamW, warmup).
-% TODO(claude): add the thinking budget here if the final student is the tb2048 run.
+% Thinking budget: runs/p1/E2B_onp_v3_full_tm_tb2048_s0/config.json think_budget 2048 (onp_train.py --think-budget; forced close tokens masked).
 
 \noindent\textbf{Training states.} The teacher runs the $\tau^2$-bench train split, with 74 retail and 30 airline tasks, for four trials per task. We keep conversations with reward 1, which are 168 of 296 on retail and 97 of 120 on airline. A tenth of the tasks in each domain, 7 retail and 3 airline tasks, is held out with all of its conversations, so no validation state comes from a training task. Table~\ref{tab:states} lists the resulting states. A tool call is the recorded teacher step in 1,177 of the 2,088 training states, and only 26 training states directly follow a tool error.
 
@@ -21,7 +21,7 @@
   \end{tabular}
 \end{table}
 
-\noindent\textbf{Optimization.} The student adapter is a LoRA adapter of rank 16 and scale $\alpha = 32$ on the query, key, value, and output projections of the language model. We use AdamW without weight decay, a learning rate of $10^{-4}$ with a linear warmup over the first 5\% of the updates and a cosine decay, gradient clipping at norm 1, and batches of 8 states. Two passes over the training states give 522 updates. The student samples one step per state at temperature 1 without top-$p$ or top-$k$ truncation, so the samples follow the distribution in Eq.~\ref{eq:rkl}. The divergence is computed over the full vocabulary. KD and SFT use the same states, adapter, optimizer, and number of updates, and replace the student's samples with the recorded teacher steps. KD minimizes the forward KL divergence from the teacher's next-token distribution, and SFT minimizes the cross-entropy on the teacher's tokens.
+\noindent\textbf{Optimization.} The student adapter is a LoRA adapter of rank 16 and scale $\alpha = 32$ on the query, key, value, and output projections of the language model. We use AdamW without weight decay, a learning rate of $10^{-4}$ with a linear warmup over the first 5\% of the updates and a cosine decay, gradient clipping at norm 1, and batches of 8 states. Two passes over the training states give 522 updates. The student samples one step per state at temperature 1 without top-$p$ or top-$k$ truncation, so the samples follow the distribution in Eq.~\ref{eq:rkl}. The thought is capped at 2,048 tokens during sampling (\S\ref{sec:distill}), and the end-of-thought tokens that the cap inserts are left out of the divergence. The divergence is computed over the full vocabulary. KD and SFT use the same states, adapter, optimizer, and number of updates, and replace the student's samples with the recorded teacher steps. KD minimizes the forward KL divergence from the teacher's next-token distribution, and SFT minimizes the cross-entropy on the teacher's tokens.
 
 \noindent\textbf{Software.} Training and serving use vLLM 0.27.1, PyTorch 2.13.0, and Transformers 5.14.1, and training uses PEFT 0.21.2.
 
