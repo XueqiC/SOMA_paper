@@ -1,0 +1,4 @@
+% Numbers as in the abstract (agent/reports/test_2026-12-22/test_report_r1ctrl.partial2.txt).
+\section{Conclusion}\label{sec:conclusion}
+
+We presented \method{}, which serves multi-turn tool agents with a student distilled on its own steps and hands single steps to the teacher on a tool error, an empty step, or a request for confirmation. On two domains of $\tau^2$-bench, the student alone closes 73\% of the gap between the base model and the teacher, and with handback \method{} comes within one point of the teacher's $\text{pass}^1$ at 41.6\% of its cost and exceeds conversation mixing at the same cost. A learned router did not improve on the events. Future work can study handback signals for failures that produce no event and extend the evaluation to further domains and model families.

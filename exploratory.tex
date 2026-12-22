@@ -4,12 +4,12 @@
 % the earlier draft used the student without a thinking budget, v1s522). The second stage is motivated by this study, so it must not use the second-stage student.
 % TODO(claude): point "\S ablation" to the RQ4 subsection once it exists.
 
-Before designing the serving rule, we ask where the tokens of a conversation go and how conversations fail when a distilled student serves alone. We use the 104 training tasks for this study, so the rule is not chosen on test data. We compare the teacher's four conversations per task with four conversations of the student after the first training stage (\S\ref{sec:distill}). The student has seen teacher steps from 80 of these tasks, so its success rate here does not measure generalization, and we only study how it fails. We assign each failed conversation to the first matching class: an error loop, a wrong write (the agent called a write tool but the final database differs from the goal), a missing write (the goal requires a write the agent never made), or other. Figure~\ref{fig:anatomy} shows the result.
+Before designing the serving rule, we ask where the tokens of a conversation go and how conversations fail when a distilled student serves alone. We use the 104 training tasks for this study, so the rule is not chosen on test data. We compare the teacher's four conversations per task with four conversations of the student after the first training stage (\S\ref{sec:distill}). The student has seen teacher steps from 80 of these tasks, so its success rate here does not measure generalization, and we only study how it fails. Figure~\ref{fig:anatomy} assigns each failed conversation to the first matching class: an error loop, a wrong write (the agent called a write tool but the final database differs from the goal), a missing write (the goal requires a write the agent never made), or other.
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth]{figure/failure_anatomy.pdf}
-  \caption{Outcomes of the teacher and the first-stage student on the training tasks (four trials each, percent of conversations). Each failure is assigned to the first matching class. A wrong write means the agent called a write tool but the final database differs from the goal. A missing write means the goal needs a write the agent never made. Other includes infrastructure errors.}
+  \caption{Outcomes of the teacher and the first-stage student on the training tasks (four trials each, percent of conversations). Other includes infrastructure errors.}
   \label{fig:anatomy}
 \end{figure}
 

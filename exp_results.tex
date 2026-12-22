@@ -24,3 +24,73 @@
 To answer RQ1, we serve every student alone on the test tasks and compare it with the base model and the teacher. Table~\ref{tab:students} reports the results. SFT, KD, and the first-stage student share the data, the adapter, and the 522 updates, so their differences come from the training objective alone.
 
 We have the following observations. (1) Learning from the student's own steps beats learning from the teacher's steps. The first-stage student exceeds KD by 6.5 points of $\text{pass}^1$, with a 95\% interval of $[1.7, 11.7]$, and SFT by 9.8 points $[5.2, 14.6]$. (2) The final student recovers most of the teacher's success but not all of it. Its $\text{pass}^1$ of 53.3\% closes 73\% of the gap between the base model and the teacher, and it remains 12.1 points $[6.2, 18.5]$ below the teacher. Its gain of 5.6 points over the first stage has an interval of $[-0.8, 11.9]$, which includes zero. (3) The final student no longer falls into error loops. On airline, the first-stage student, KD, and SFT end 14, 13, and 15 of their 160 conversations on the limit of tool errors, and the final student ends none. The second stage draws the states after a tool error three times as often, which may explain the change, although this stage also adds updates.
+
+\subsection{Success at Matched Cost}\label{sec:exp_cost}
+
+\begin{table}[t]
+  \centering
+  \caption{Serving methods on the test tasks with the final student (eight trials, both domains, in percent). $C$ is the teacher cost. Excess is $\text{pass}^1$ minus conversation mixing at the method's own cost, in points, and an asterisk marks a 95\% interval that excludes zero. The row of conversation mixing gives its expected value at the cost of \method{}. Bold marks the best value among the rows above the teacher.}
+  \label{tab:routes}
+  \small
+  \setlength{\tabcolsep}{3.2pt}
+  \begin{tabular}{lccccc}
+    \toprule
+    & & \multicolumn{3}{c}{$\text{pass}^k$} & \\
+    \cmidrule(lr){3-5}
+    Method & $C$ & $k{=}1$ & 4 & 8 & Excess \\
+    \midrule
+    \rowinput{tab_routes_rows}
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figure/cost_success.pdf}
+  \caption{Success against teacher cost on the test tasks of both domains. The dashed line is conversation mixing, and the vertical bar is the excess of \method{} over it.}
+  \label{fig:cost}
+\end{figure}
+
+% Numbers: agent/reports/test_2026-12-22/test_report_r1ctrl.partial2.txt and text_numbers_partial2.txt.
+% rule - student pass^1 +0.113 [+0.048,+0.183]; rule - teacher -0.008 [-0.056,+0.038]; excess +0.062 [+0.012,+0.114]; teacher steps 797 of 4304 = 18.5%;
+% fixedk1 excess -0.021 [-0.063,+0.021]; fixedk2 excess +0.033 [-0.010,+0.077]; rule - fixedk2 pass^1 +0.006 [-0.040,+0.054], cost -0.187 [-0.254,-0.119].
+% TODO(claude): observation on random handback and confidence switching when LONI 1282189 is collected (rows are generated, now MISSING).
+To answer RQ2, we serve the test tasks with the final student under every serving method. Table~\ref{tab:routes} reports the teacher cost, $\text{pass}^k$, and the excess over conversation mixing, and Figure~\ref{fig:cost} places the methods in the plane of cost and success. Appendix~\ref{sec:app_results} gives the values per domain.
+
+We have the following observations. (1) \method{} comes within one point of the teacher at 41.6\% of its cost. Its $\text{pass}^1$ of 64.6\% is 11.3 points $[4.8, 18.3]$ above the student alone and 0.8 points below the teacher, and the interval of the latter difference, $[-5.6, 3.8]$, includes zero. The teacher serves 18.5\% of the agent steps. (2) \method{} exceeds conversation mixing at the same cost by 6.2 points $[1.2, 11.4]$. The teacher's tokens thus buy more success on the event steps than on whole conversations. (3) Fixed handoff pays more for the same success. With $k{=}1$ it adds nothing to the student alone, and with $k{=}2$ it reaches a $\text{pass}^1$ of 64.0\% but needs 18.7 points $[11.9, 25.4]$ more teacher cost than \method{}.
+
+\subsection{Failure Analysis}\label{sec:exp_failures}
+
+\begin{table}[t]
+  \centering
+  \caption{Outcomes of the test conversations (eight trials, both domains, percent of conversations) with the classes of Figure~\ref{fig:anatomy}. The last column collects error loops, other failures, and infrastructure errors.}
+  \label{tab:failures}
+  \small
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{lcccc}
+    \toprule
+    & & Wrong & Missing & \\
+    Method & Success & write & write & Other \\
+    \midrule
+    \rowinput{tab_failures_rows}
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% Numbers: agent/reports/test_2026-12-22/failure_shift_r1ctrl_test8.partial2.txt and text_numbers_partial2.txt.
+% rule - student: wrong write -0.071 [-0.135,-0.010]; missing write -0.050 [-0.106,+0.000]. Handbacks: confirm 676, onerr 100, empty 21 of 797 (480 conversations).
+% With a tool error: student 27 of 97 succeed, rule 47 of 87, teacher 36 of 74.
+% TODO(claude): per-event rows if the event ablation with the final student is approved (question 3).
+To answer RQ3, we assign every test conversation to the outcome classes of \S\ref{sec:explore} and compare \method{} with the student alone. Table~\ref{tab:failures} reports the shares.
+
+We have the following observations. (1) Handback removes wrong writes. They fall by 7.1 points $[1.0, 13.5]$, and missing writes fall by 5.0 points with an interval of $[0.0, 10.6]$ that reaches zero. (2) Most handbacks answer a confirmation request. Of the teacher's 797 steps, 676 replace a step in which the student asks the customer to confirm a write, 100 follow a tool error, and 21 replace an empty step, which is 1.4, 0.2, and 0.04 steps per conversation. (3) Conversations with a tool error recover more often. The student alone succeeds in 27 of its 97 conversations with a tool error, \method{} in 47 of 87, and the teacher in 36 of 74.
+
+% RQ4 (design choices): TODO(claude) after the user's answer on the event ablation.
+
+\subsection{Reliability over Repeated Trials}\label{sec:exp_passk}
+
+% rule - student pass^4 +0.119 [+0.030,+0.213], pass^8 +0.117 [+0.000,+0.233]; rule - teacher pass^4 +0.016 [-0.052,+0.088], pass^8 +0.050 [-0.050,+0.150];
+% tasks solved in all eight trials: student 15, fixedk1 12, fixedk2 17, rule 22, teacher 19 of 60.
+To answer RQ5, we read $\text{pass}^k$ for larger $k$ in Table~\ref{tab:routes}, where a task counts only if all $k$ trials succeed.
+
+We have the following observations. (1) The gain over the student alone persists. \method{} exceeds it by 11.9 points $[3.0, 21.3]$ at $k{=}4$, and it solves 22 of the 60 tasks in all eight trials, against 15 for the student alone. (2) \method{} is as reliable as the teacher within the intervals. The teacher solves 19 tasks in all eight trials, and the differences at $k{=}4$ and $k{=}8$, 1.6 points $[-5.2, 8.8]$ and 5.0 points $[-5.0, 15.0]$, include zero. Fixed handoff with $k{=}2$ solves 17 tasks in all eight trials at a higher cost.
