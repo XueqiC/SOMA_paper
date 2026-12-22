@@ -13,7 +13,7 @@ To tackle these challenges, we propose \method{}, which serves a multi-turn agen
 \begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt]
     \item \textbf{Problem and analysis.} We study cost-aware serving of multi-turn tool agents and show that a distilled small agent loses conversations through error loops and wrong database changes, and that the wrong changes are often settled one turn earlier, in the request for confirmation.
     \item \textbf{Method.} We propose \method{}, which combines step-level on-policy distillation with event-triggered and reversible handback to the teacher, and needs no router training.
-    \item \textbf{Evaluation.} On the retail and airline domains of $\tau^2$-bench, with $\text{pass}^k$ over eight trials and paired bootstrap confidence intervals, the student alone closes 73\% of the gap between the base model and the teacher, and \method{} comes within one point of the teacher's $\text{pass}^1$ at 41.6\% of its cost and exceeds conversation-level mixing at the same cost by 6.2 points.
+    \item \textbf{Evaluation.} On the retail and airline domains of $\tau^2$-bench, with $\text{pass}^k$ over eight trials and paired bootstrap confidence intervals, the student alone closes 73\% of the gap between the base model and the teacher, and \method{} comes within one point of the teacher's $\text{pass}^1$ at 41.6\% of its cost, exceeds conversation-level mixing at the same cost by 6.2 points, and exceeds confidence switching at a similar cost by 5.4 points.
 \end{itemize}
 % Third bullet: gap closed 72.6%, rule - teacher -0.008, cost 41.6%, excess +0.062 (test_report_r1ctrl.partial2.txt).
-% TODO(claude): add the comparison with confidence switching and random handback when LONI 1282189 is collected.
+% Confidence switching: rule - confidence pass^1 +0.054 [+0.006,+0.100] at cost 41.6% against 39.1% (test_report_r1ctrl.final.txt).
