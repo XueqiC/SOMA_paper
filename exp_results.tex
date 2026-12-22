@@ -70,7 +70,16 @@ To answer RQ3, we assign every test conversation to the outcome classes of \S\re
 
 We have the following observations. (1) Handback removes wrong writes. Their share falls from 24.8\% of the conversations for the student alone to 17.7\%, a drop of 7.1 points $[1.0, 13.5]$, while the teacher has 14.6\%. Missing writes fall from 20.2\% to 15.2\%, and the interval of this drop, $[0.0, 10.6]$, reaches zero. (2) Most handbacks come from confirmation requests. Of the teacher's 797 steps, 676 replace a step in which the student asks the customer to confirm a write, 100 follow a tool error, and 21 replace an empty step, which is 1.4, 0.2, and 0.04 steps per conversation. (3) Conversations with a tool error recover more often. The student alone succeeds in 27 of its 97 conversations with a tool error, \method{} in 47 of 87, and the teacher in 36 of 74.
 
-% RQ4 (design choices): TODO(claude) after the user's answer on the event ablation.
+\subsection{Ablation Study}\label{sec:exp_ablation}
+
+% Student side (test x8, students alone, one training seed each): agent/reports/test_2026-12-22/test_report_stage1_variants.txt and
+% test_report_r1ctrl_vs_variants.json: no thinking budget (v2s522) 0.431; first stage (v3tbs0s522) 0.477; final (r1ctrl) 0.533;
+% first stage - no budget +0.046 [-0.013,+0.104]; final - first stage +0.056 [-0.008,+0.119]; final - no budget +0.102 [+0.054,+0.150].
+% TODO(claude): serving side (events one at a time, one step against the rest of the segment) after the user's answer on question 3.
+To answer RQ4, we remove one design choice of the student at a time and serve the resulting students alone on the test tasks.
+
+We have the following observations. (1) The thinking budget and the second stage help together. Without the thinking budget the first-stage student reaches a $\text{pass}^1$ of 43.1\%, with it 47.7\%, and the second stage raises it to 53.3\%. Each of the two gains has an interval that includes zero, $[-1.3, 10.4]$ and $[-0.8, 11.9]$, while their sum of 10.2 points $[5.4, 15.0]$ does not.
+
 
 \subsection{Reliability over Repeated Trials}\label{sec:exp_passk}
 
