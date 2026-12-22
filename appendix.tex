@@ -89,6 +89,28 @@ Figure~\ref{fig:turnprofile} shows where the tokens of the teacher's conversatio
 Table~\ref{tab:routes_full} extends Table~\ref{tab:routes} with the interval of the excess and with $\text{pass}^1$ per domain. Within one domain the excess of \method{} is 5.1 points $[-0.9, 11.6]$ on retail and 8.4 points $[0.0, 16.5]$ on airline, so we draw conclusions from both domains together.
 % excess onerr1ecs: retail +0.051 [-0.009,+0.116], airline +0.084 [+0.000,+0.165] (test_report_r1ctrl.partial2.txt)
 
+% Rows: agent/code/make_failure_table.py SHIFT.json SPEC (never typed by hand).
+\begin{table*}[t]
+  \centering
+  \caption{Outcomes of the test conversations (eight trials, percent of conversations) with the classes of Figure~\ref{fig:anatomy}. Other collects error loops, other failures, and infrastructure errors.}
+  \label{tab:failures}
+  \small
+  \setlength{\tabcolsep}{4.2pt}
+  \begin{tabular}{lcccccccccc}
+    \toprule
+    & \multicolumn{4}{c}{Both domains} & \multicolumn{3}{c}{Retail} & \multicolumn{3}{c}{Airline} \\
+    \cmidrule(lr){2-5}\cmidrule(lr){6-8}\cmidrule(lr){9-11}
+    & & Wrong & Missing & & & Wrong & Missing & & Wrong & Missing \\
+    Method & Success & write & write & Other & Success & write & write & Success & write & write \\
+    \midrule
+    \rowinput{tab_failures_rows}
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+Table~\ref{tab:failures} gives the outcome classes behind \S\ref{sec:exp_failures}. The two domains differ in which failure handback removes. On retail, missing writes fall by 9.1 points $[2.2, 16.6]$ relative to the student alone and wrong writes by 2.2 points $[-5.3, 9.4]$. On airline, wrong writes fall by 16.9 points $[6.9, 28.1]$ and missing writes rise by 3.1 points $[-3.1, 9.4]$.
+% rule - student (failure_shift_r1ctrl_test8.partial2.txt): retail wrong_write -0.022 [-0.094,+0.053], missing_write -0.091 [-0.166,-0.022]; airline wrong_write -0.169 [-0.281,-0.069], missing_write +0.031 [-0.031,+0.094].
+
 \section{Learned Router}\label{sec:app_router}
 % Sources: agent/code/onp_train.py (ValueHead; output 0, MSE on log1p of the detached mean reverse KL; vh_backprop false),
 % agent/code/routed_agent.py (switch_side, _decide_side), agent/code/router_small_calib.py and router_calib.py (thresholds),

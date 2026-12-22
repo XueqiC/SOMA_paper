@@ -61,29 +61,14 @@ We have the following observations. (1) \method{} comes within one point of the 
 
 \subsection{Failure Analysis}\label{sec:exp_failures}
 
-\begin{table}[t]
-  \centering
-  \caption{Outcomes of the test conversations (eight trials, both domains, percent of conversations) with the classes of Figure~\ref{fig:anatomy}. The last column collects error loops, other failures, and infrastructure errors.}
-  \label{tab:failures}
-  \small
-  \setlength{\tabcolsep}{3.5pt}
-  \begin{tabular}{lcccc}
-    \toprule
-    & & Wrong & Missing & \\
-    Method & Success & write & write & Other \\
-    \midrule
-    \rowinput{tab_failures_rows}
-    \bottomrule
-  \end{tabular}
-\end{table}
-
 % Numbers: agent/reports/test_2026-12-22/failure_shift_r1ctrl_test8.partial2.txt and text_numbers_partial2.txt.
+% shares (student / rule / teacher): wrong write 24.8 / 17.7 / 14.6, missing write 20.2 / 15.2 / 19.4 (tab_failures_rows.tex).
 % rule - student: wrong write -0.071 [-0.135,-0.010]; missing write -0.050 [-0.106,+0.000]. Handbacks: confirm 676, onerr 100, empty 21 of 797 (480 conversations).
 % With a tool error: student 27 of 97 succeed, rule 47 of 87, teacher 36 of 74.
 % TODO(claude): per-event rows if the event ablation with the final student is approved (question 3).
-To answer RQ3, we assign every test conversation to the outcome classes of \S\ref{sec:explore} and compare \method{} with the student alone. Table~\ref{tab:failures} reports the shares.
+To answer RQ3, we assign every test conversation to the outcome classes of \S\ref{sec:explore} and compare \method{} with the student alone. Table~\ref{tab:failures} in Appendix~\ref{sec:app_results} reports the shares of all methods.
 
-We have the following observations. (1) Handback removes wrong writes. They fall by 7.1 points $[1.0, 13.5]$, and missing writes fall by 5.0 points with an interval of $[0.0, 10.6]$ that reaches zero. (2) Most handbacks answer a confirmation request. Of the teacher's 797 steps, 676 replace a step in which the student asks the customer to confirm a write, 100 follow a tool error, and 21 replace an empty step, which is 1.4, 0.2, and 0.04 steps per conversation. (3) Conversations with a tool error recover more often. The student alone succeeds in 27 of its 97 conversations with a tool error, \method{} in 47 of 87, and the teacher in 36 of 74.
+We have the following observations. (1) Handback removes wrong writes. Their share falls from 24.8\% of the conversations for the student alone to 17.7\%, a drop of 7.1 points $[1.0, 13.5]$, while the teacher has 14.6\%. Missing writes fall from 20.2\% to 15.2\%, and the interval of this drop, $[0.0, 10.6]$, reaches zero. (2) Most handbacks answer a confirmation request. Of the teacher's 797 steps, 676 replace a step in which the student asks the customer to confirm a write, 100 follow a tool error, and 21 replace an empty step, which is 1.4, 0.2, and 0.04 steps per conversation. (3) Conversations with a tool error recover more often. The student alone succeeds in 27 of its 97 conversations with a tool error, \method{} in 47 of 87, and the teacher in 36 of 74.
 
 % RQ4 (design choices): TODO(claude) after the user's answer on the event ablation.
 
