@@ -21,11 +21,11 @@ where $\ell$ is the negative log-likelihood and $p'$ contains the earlier turns 
 % Proof: Appendix sec:app_proof. Checked exactly on 3,000 random history trees, also with a rule that looks at the proposed step
 % (agent/code/lma_2026-12-23/check_identity.py -> agent/reports/lma_2026-12-23/check_identity.txt).
 \begin{proposition}[Gap decomposition]\label{prop:gap}
-Let $\mathcal{S}$ be the set of steps that $\pi_S$ serves in a conversation, $y_t$ the step served at $h_t$, and $\delta_t = V_T(h_t) - Q_T(h_t, y_t)$. Then
+Let $\mathcal{S}$ be the steps that $\pi_S$ serves in a conversation, $y_t$ the step served at $h_t$, and $\delta_t = V_T(h_t) - Q_T(h_t, y_t)$. Then
 \begin{equation}\label{eq:gap}
 J(\pi_T) - J(\rho) = \mathbb{E}_{\rho}\Big[\sum_{t \in \mathcal{S}} \delta_t\Big],
 \end{equation}
-and $\mathbb{E}_{y_t \sim \pi_S}[\delta_t] \le \omega(h_t)\sqrt{K(h_t)/2}$, where $\omega(h)$ is the range of $Q_T(h, \cdot)$ and $K(h) = \mathrm{KL}\big(\pi_S(\cdot \mid h) \,\|\, \pi_T(\cdot \mid h)\big)$.
+and $\mathbb{E}_{y_t \sim \pi_S}[\delta_t] \le \omega(h_t)\sqrt{K(h_t)/2}$, with $\omega(h)$ the range of $Q_T(h, \cdot)$ and $K(h) = \mathrm{KL}\big(\pi_S(\cdot \mid h) \,\|\, \pi_T(\cdot \mid h)\big)$.
 \end{proposition}
 
 The gap to the teacher is thus the success that the served student steps give away, and local manifold approximation means keeping this sum small (proof in Appendix~\ref{sec:app_proof}). Three consequences follow. First, the histories that count are those of served conversations, not of the teacher's. Second, agreement matters most where one step can change the outcome, such as the step that settles the plan of a database change, and may matter little at a lookup that can be repeated. Third, each $\delta_t$ assumes that $\pi_T$ serves all later steps, so help after a costly step cannot recover it. Section~\ref{sec:distill} therefore trains a per-token form of $K$ and weights consequential states more, and Section~\ref{sec:handback} gives their steps to $\pi_T$.
