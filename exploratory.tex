@@ -21,4 +21,4 @@ Before designing the serving rule, we ask where the tokens of a conversation go 
 
 \noindent\textbf{The plan comes before the write.} The policies of both domains require the agent to list the action details and to obtain explicit confirmation from the user before any database change. The teacher follows this rule closely. On retail, 100\% of its write steps come after a request for confirmation, and on airline 97\% do. For the student the shares are 93\% and 69\%. When the student calls a write tool, the user has therefore usually approved a plan that the student wrote. A check at the write step can only repeat or withdraw this plan, whereas a check at the request for confirmation can still correct it.
 
-These observations suggest two moments at which a small agent should ask for help, after a tool error and before it asks the user to confirm an action, and the serving rule in \S\ref{sec:handback} builds on them.
+These observations suggest two moments at which a small agent should ask for help: after a tool error and before it asks the user to confirm an action (\S\ref{sec:handback}).
