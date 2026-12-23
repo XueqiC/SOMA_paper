@@ -20,7 +20,7 @@ where $\ell$ is the negative log-likelihood and $p'$ contains the earlier turns 
 \begin{equation}\label{eq:lma}
 R(\pi_S; h_k) = \mathbb{E}_{h}\, \mathrm{KL}\big(\pi_S(\cdot \mid h) \,\|\, \pi_T(\cdot \mid h)\big),
 \end{equation}
-where $h \sim \mathcal{Q}(\cdot \mid h_k)$ and $\pi(\cdot \mid h)$ is the distribution of the next step. We call the minimization of $R$ over the conversations of the training tasks local manifold approximation. Section~\ref{sec:distill} minimizes a per-token form of this objective with a single student for all conversations, so no model is adapted while a user waits.
+where $h \sim \mathcal{Q}(\cdot \mid h_k)$ and $\pi(\cdot \mid h)$ is the distribution of the next step. We call minimizing $R$ over the training conversations local manifold approximation. Section~\ref{sec:distill} minimizes a per-token form of it with one student for all conversations, so no model is adapted while a user waits.
 
 Two properties of the local region shape the serving rule. First, the region depends on the model that serves, because the student's own steps create the next states once it has taken over. Second, the region contains the steps with the largest consequences, since most of the teacher's write steps fall in the third turn or later (\S\ref{sec:explore}). Approximation alone is therefore not enough, and a serving rule must be able to return control to $\pi_T$ after the switch.
 
