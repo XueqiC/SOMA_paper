@@ -1,26 +1,37 @@
-\documentclass[11pt]{article}
-% ACL Rolling Review (January 2027 cycle, ACL 2027). Official ACL style files
-% (github.com/acl-org/acl-style-files); "review" = anonymized with line numbers.
-% Use "final" for the camera-ready version and "preprint" for arXiv.
-\usepackage[review]{acl}
+\documentclass{article}
+% ICML 2027. Official style files (icml2027.zip, style file version 2 of 2026-12-02, linked from
+% icml.cc/Conferences/2027/AuthorInstructions). The preamble follows example_paper.tex of that kit.
+
+% Recommended packages of the example paper, loaded before the style as it does
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{booktabs}       % professional-quality tables
+
+% hyperref goes before icml2027, which configures it (link colours, PDF metadata)
+\usepackage{hyperref}
+
+% Attempt to make hyperref and algorithmic work together better (from the example paper)
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+
+% Anonymous submission for review (line numbers, author block hidden).
+% Use \usepackage[accepted]{icml2027} for the camera-ready version and [preprint] for arXiv.
+\usepackage{icml2027}
+
 \usepackage{times}
 \usepackage{latexsym}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
-\usepackage{microtype}
 \usepackage{inconsolata}
 
 \usepackage{url}            % simple URL typesetting
 \Urlmuskip=0mu plus 1mu\relax % let long URLs stretch at their break points instead of overrunning the margin
-\usepackage{booktabs}       % professional-quality tables
 \usepackage{amsfonts}       % blackboard math symbols
 \usepackage{nicefrac}       % compact symbols for 1/2, etc.
 \usepackage{xcolor}
 \usepackage{multirow}
 \usepackage{enumitem}
 \usepackage{amsmath,amssymb,amsthm}
-\usepackage{graphicx}
-\usepackage{subcaption}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % THEOREMS
@@ -46,15 +57,38 @@
 % line colours of the MT-Bench-101 radar (Figure 5c), used in its caption key
 \definecolor{radarsur}{HTML}{B7C7C3}\definecolor{radarhp}{HTML}{A1B4B0}\definecolor{radarft}{HTML}{8A9D99}\definecolor{radarsoma}{HTML}{4E9588}% shared method colours (figure/src/paper_style.py)
 
-\title{SOMA: Serving Multi-Turn Agents with a Distilled Student and Event-Triggered Teacher Handback}
-
 \newcommand{\method}{SOMA}% method name in one place (writing guide P.4)
 
-% The review option anonymizes the author block; fill in authors for the final version.
-\author{Anonymous ACL submission}
+% Running head. The style falls back to "Title Suppressed Due to Excessive Size" if this does not fit on one line.
+\icmltitlerunning{SOMA: Serving Multi-Turn Agents with a Distilled Student and Event-Triggered Teacher Handback}
 
 \begin{document}
-\maketitle
+
+\twocolumn[
+  \icmltitle{SOMA: Serving Multi-Turn Agents with a Distilled Student and Event-Triggered Teacher Handback}
+
+  % Author block. The style prints "Anonymous Authors" instead of it unless the [accepted] or [preprint] option is set.
+  % TODO(author): the source carried no author names (\author{Anonymous ACL submission}); the entries below are
+  % placeholders. Fill in names, affiliations and the corresponding author for the camera-ready version.
+  \icmlsetsymbol{equal}{*}
+
+  \begin{icmlauthorlist}
+    \icmlauthor{Anonymous Author}{anon}
+  \end{icmlauthorlist}
+
+  \icmlaffiliation{anon}{Anonymous Institution}
+
+  \icmlcorrespondingauthor{Anonymous Author}{anon.email@domain.com}
+
+  % Keywords only fill the PDF metadata and are not printed.
+  % TODO(author): these are the defaults of the example paper.
+  \icmlkeywords{Machine Learning, ICML}
+
+  \vskip 0.3in
+]
+
+% Creates the footnote with the affiliations and the notice; required even when the argument is empty.
+\printAffiliationsAndNotice{}
 
 % ============================================================
 % Abstract. Numbers: agent/reports/test_2026-12-22/test_report_r1ctrl.partial2.txt (gap closed by the student alone 72.6%; rule 0.646, teacher 0.654, cost 41.6%, excess +0.062).
@@ -71,11 +105,10 @@ Large language model agents solve multi-turn tool tasks reliably but call a larg
 \input{experiments}
 \input{related}
 \input{conclusion}
-\input{statements}% Limitations (required by ARR) and Ethical Considerations
+\input{statements}% Limitations, AI Disclosure Statement (placeholder) and Impact Statement
 
-{\setlength{\emergencystretch}{2em}% avoid long URLs overrunning the margin
-\bibliography{ref}}
-% acl.sty sets the bibliography style (acl_natbib)
+\bibliography{ref}
+\bibliographystyle{icml2027}
 
 \clearpage% keeps appendix floats out of the reference list
 \appendix
