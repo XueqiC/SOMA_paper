@@ -1,6 +1,6 @@
 """Figures of the exploratory study and of the takeover results. Usage: python make_exploratory_figs.py   (reads exploratory.json, writes PDFs here)
  info_turns_a, info_turns_b: new information per turn and the three shares of a turn's information, by progress of the conversation
- usable_bits: usable information that samples of the teacher add, on and off the manifold
+ usable_bits: usable information that samples of the teacher add, at the sampled point and at other points
  takeover_a, takeover_b: conflict with the teacher at taken-over steps, teacher steps per conversation
 Vector PDF, Arial, low-saturation fills with a darker edge of the same hue."""
 import json, os
@@ -37,7 +37,7 @@ B = [("tau2-bench", r"$\tau^2$-bench", "#41708f", "o"), ("BFCL", "BFCL", "#b0603
      ("SWE-bench", "SWE-bench", "#a08432", "v"), ("SWE-agent", "SWE-agent", "#4a4e69", "P"), ("ALFWorld", "ALFWorld", "#4e8578", "X"),
      ("SciWorld", "ScienceWorld", "#b06a86", "<"), ("WebShop", "WebShop", "#8c8c8c", ">")]
 x = D["x"]
-fig, ax = plt.subplots(figsize=(3.25, 1.38), gridspec_kw=dict(left=.16, right=.66, top=.97, bottom=.245))
+fig, ax = plt.subplots(figsize=(3.25, 1.28), gridspec_kw=dict(left=.16, right=.66, top=.97, bottom=.265))
 clean(ax, "y")
 for g, lab, c, m in B:
     ax.plot(x, D["rel"][g], color=c, marker=m, ms=2.8, lw=0.9, alpha=0.75, label=lab)
@@ -49,7 +49,7 @@ ax.legend(loc="center left", bbox_to_anchor=(1.03, .46), frameon=False, fontsize
 save(fig, "info_turns_a")
 
 # ---------------------------------------------------------------- shares of a turn's information
-fig, ax = plt.subplots(figsize=(3.25, 1.38), gridspec_kw=dict(left=.16, right=.975, top=.845, bottom=.245))
+fig, ax = plt.subplots(figsize=(3.25, 1.28), gridspec_kw=dict(left=.16, right=.975, top=.835, bottom=.265))
 clean(ax)
 lo, wd = [0.0] * len(x), (x[1] - x[0]) * .8
 for key, (f, e), lab in (("share_new", NEW, "New"), ("share_spec", OWN, "Own earlier turns"), ("share_gen", ANY, "Any conversation")):
@@ -86,11 +86,11 @@ def bits(name, groups, size, left, xlim, bottom):
 
 
 bits("usable_bits", [
-    ("On the manifold", NEW, [("Same decision, weights", "Weights, same decision"), ("Same decision, prompt", "Prompt, same decision"),
+    ("Same point", NEW, [("Same decision, weights", "Weights, same decision"), ("Same decision, prompt", "Prompt, same decision"),
                               ("Irrelevant change, weights", "neither changes")]),
-    ("Off the manifold", OWN, [("Another decision, weights", "Weights, another decision"), ("Another decision, prompt", "Prompt, another decision"),
-                               ("Relevant change, weights", "fact or wish changes")])],
-     (3.25, 1.62), .44, (-.62, .72), .20)
+    ("Other points", OWN, [("Another decision, weights", "Weights, another decision"), ("Another decision, prompt", "Prompt, another decision"),
+                               ("Later step, weights", "Later in the sampled conversation"), ("Relevant change, weights", "fact or wish changes")])],
+     (3.25, 1.66), .44, (-.62, .72), .195)
 
 # ---------------------------------------------------------------- takeover in live conversations
 fig, ax = plt.subplots(figsize=(1.72, 1.42), gridspec_kw=dict(left=.23, right=.99, top=.80, bottom=.135))

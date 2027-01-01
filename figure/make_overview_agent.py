@@ -12,7 +12,7 @@ plt.rcParams.update({"font.family": "Arial", "font.size": FS, "pdf.fonttype": 42
                      "mathtext.it": "Arial:italic", "mathtext.rm": "Arial"})
 C = {"S": ("#d4e8e3", "#5f9488"), "T": ("#e3dcef", "#7d6aa3"), "U": ("#eeeeee", "#8c8c8c"),
      "E": ("#f7e0cc", "#c27a45"), "L": ("#f4efd6", "#a8995a")}
-W, H = 3.25, 2.77
+W, H = 3.25, 2.90
 fig = plt.figure(figsize=(W, H))
 ax = fig.add_axes([0, 0, 1, 1]); ax.set_xlim(0, W); ax.set_ylim(0, H); ax.axis("off")
 
@@ -56,50 +56,52 @@ rule(y - 0.16)
 
 # ---------------- (b) local manifold approximation ----------------
 yb = y - 0.16
-title(yb - 0.10, "(b) Local manifold approximation")
+title(yb - 0.10, "(b) Local manifold approximation in the action space")
 pw, ph = 0.74, 0.80                       # one panel
 px = [0.02 + i * (pw + 0.083) for i in range(4)]
 py = yb - 0.20 - ph
-TF, TE = C["T"]; SF, SE = C["S"]
+TE, SE, GE = C["T"][1], C["S"][1], C["E"][1]
+q = np.linspace(0, 1, 120)
+LO, HI = .27, .84                         # the local part
 
 
-def blob(cx, cy, rx, ry, seed, fc="#f6f6f6", ec="#9a9a9a", lw=0.8):
-    a = np.linspace(0, 2 * np.pi, 90, endpoint=False); r = np.random.default_rng(seed); q = r.uniform(-.09, .09, 3); s = r.uniform(0, 6, 3)
-    d = 1 + sum(q[i] * np.cos((i + 2) * a + s[i]) for i in range(3))
-    ax.add_patch(Polygon(np.c_[cx + rx * d * np.cos(a), cy + ry * d * np.sin(a)], closed=True, fc=fc, ec=ec, lw=lw))
+def teacher(s): return .50 + .10 * np.sin(5.2 * s + .4) + .05 * np.sin(11 * s)
+def gap(s): return .07 + .20 * np.exp(-((s - .62) / .10) ** 2) + .11 * np.exp(-((s - .38) / .05) ** 2) + .10 * np.exp(-((s - .06) / .09) ** 2) + .09 * np.exp(-((s - .97) / .06) ** 2)
+def student(s, fit=False):
+    w = 1 / (1 + np.exp(-(s - LO) / .018)) * 1 / (1 + np.exp((s - HI) / .018)) if fit else 0
+    return teacher(s) - gap(s) * (1 - .9 * w)
 
 
-def dot(x, y, kind, s=17, z=4):
-    ax.scatter([x], [y], s=s, color=C[kind][1], edgecolors="white", linewidths=0.4, zorder=z)
+def dot(x, y, s=15):
+    ax.scatter([x], [y], s=s, color=SE, edgecolors="white", linewidths=0.4, zorder=5)
 
 
 def star(x, y, s=46):
     ax.scatter([x], [y], s=s, marker="*", color=TE, edgecolors="white", linewidths=0.4, zorder=6)
 
 
-A = [(-.16, .05), (-.05, -.07), (.07, .06), (.17, -.03)]        # rehearsed points on the first manifold (relative)
-Bp = [(-.15, -.02), (-.05, .05), (.05, -.05), (.14, .03)]       # second manifold
-Cp = [(0.0, 0.0)]                                                # third manifold
+REH = (.33, .38, .43, .52, .58, .63, .68, .77)      # rehearsed histories
 for i, name in enumerate(("1. Locate", "2. Explore", "3. Find gap", "4. Fit")):
-    x0 = px[i]; c1, c2, c3 = (x0 + .30, py + .62), (x0 + .44, py + .25), (x0 + .10, py + .33)
-    close = i == 3
-    blob(*c1, .27, .145, 3, fc=SF if close else "#f6f6f6", ec=SE if close else "#9a9a9a")
-    if i:
-        blob(*c2, .26, .135, 5, fc=SF if close else ("#fbeee2" if i == 2 else "#f6f6f6"), ec=SE if close else (C["E"][1] if i == 2 else "#9a9a9a"), lw=1.1 if i == 2 else 0.8)
-        blob(*c3, .09, .075, 8)
-        for (dx, dy) in A: dot(c1[0] + dx, c1[1] + dy, "S")
-        for (dx, dy) in Bp: dot(c2[0] + dx, c2[1] + dy, "S")
-        dot(c3[0], c3[1], "S")
-    star(c1[0] + .01, c1[1] + .005)
-    if i == 2 or i == 3: star(c2[0] + .0, c2[1] + .005)
-    ax.text(x0 + pw / 2 - .02, py + .035, name, ha="center", va="center", fontsize=FS - .5)
-    if i: arrow(x0 - .10, py + .46, x0 - .005, py + .46)
-ax.text(px[0] + .32, py + .40, "$h$*", ha="center", va="center", fontsize=FS - .5, color=TE)
+    x0 = px[i]; X = lambda s: x0 + s * pw; Y = lambda v: py + .03 + v * 1.03
+    ax.add_patch(FancyBboxPatch((X(LO), py + .12), (HI - LO) * pw, ph - .13, boxstyle="round,pad=0,rounding_size=0.03", fc="#f1f1f1", ec="none", zorder=0))
+    ax.plot(X(q), Y(teacher(q)), color=TE, lw=1.3, zorder=3); ax.plot(X(q), Y(student(q, i == 3)), color=SE, lw=1.3, zorder=3)
+    if i in (1, 2):
+        for s in REH: dot(X(s), Y(student(s)))
+    if i == 2:
+        for s in (.38, .62): ax.plot([X(s)] * 2, [Y(student(s)) + .03, Y(teacher(s)) - .03], color=GE, lw=1.4, zorder=4)
+    star(X(.38), Y(teacher(.38)))
+    if i >= 2: star(X(.62), Y(teacher(.62)))
+    ax.text(x0 + pw / 2, py + .045, name, ha="center", va="center", fontsize=FS - .5)
+ax.text(px[0] + .38 * pw, py + .03 + teacher(.38) * 1.03 + .095, "$h$*", ha="center", va="center", fontsize=FS - .5, color=TE)
 # key
-yk = py - 0.11
-star(0.08, yk); ax.text(0.15, yk, "teacher answer", ha="left", va="center", fontsize=FS - .5)
-dot(1.02, yk, "S"); ax.text(1.08, yk, "rehearsed history", ha="left", va="center", fontsize=FS - .5)
-blob(2.16, yk, .085, .05, 8); ax.text(2.28, yk, "local manifold", ha="left", va="center", fontsize=FS - .5)
+yk = py - 0.10
+for xk, c, lab in ((0.03, TE, "teacher $\\mathcal{M}_T$"), (1.06, SE, "student $\\mathcal{M}_S$")):
+    ax.plot([xk, xk + .15], [yk, yk], color=c, lw=1.3); ax.text(xk + .20, yk, lab.replace("$\\mathcal{M}_T$", "manifold").replace("$\\mathcal{M}_S$", "manifold"), ha="left", va="center", fontsize=FS - .5)
+ax.add_patch(FancyBboxPatch((2.16, yk - .05), .15, .10, boxstyle="round,pad=0,rounding_size=0.02", fc="#e4e4e4", ec="none")); ax.text(2.36, yk, "local manifold", ha="left", va="center", fontsize=FS - .5)
+yk -= 0.145
+star(0.105, yk); ax.text(0.23, yk, "teacher answer", ha="left", va="center", fontsize=FS - .5)
+dot(1.135, yk, 17); ax.text(1.26, yk, "rehearsed history", ha="left", va="center", fontsize=FS - .5)
+ax.plot([2.235] * 2, [yk - .05, yk + .05], color=GE, lw=1.4); ax.text(2.36, yk, "largest gap", ha="left", va="center", fontsize=FS - .5)
 rule(yk - 0.11)
 
 # ---------------- (c) switching ----------------
@@ -110,7 +112,7 @@ kh = 2 * sh + sg
 y2 = yc - 0.20 - kh
 w = 0.80
 box(0.02, y2 + (kh - bh) / 2, w, bh, "Event at $h_t$:\nhigh risk", "E")
-box(1.02, y2, 1.02, kh, "On a learned\nmanifold, facts and\nintent unchanged?", "U", fs=FS - 1)
+box(1.02, y2, 1.02, kh, "At a learned\npoint, facts and\nintent unchanged?", "U", fs=FS - 1)
 X2, w2 = 2.30, W - 0.02 - 2.30
 box(X2, y2 + sh + sg, w2, sh, "student $\\pi_S^{\\ g}$ serves", "S", fs=FS - 1)
 box(X2, y2, w2, sh, "teacher $\\pi_T$ serves", "T", fs=FS - 1)
