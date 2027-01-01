@@ -108,7 +108,7 @@ sh, sg = 0.20, 0.07
 y2 = 0.02
 kh = 2 * sh + sg
 box(X[0], y2 + (kh - bh) / 2, w, bh, "New event\nat history $h_t$", "E")
-box(X[1], y2, w, kh, "Same wish, stage,\nand deciding facts?", "U", fs=FS - 1)
+box(X[1], y2, w, kh, "Same intent, stage,\nand relevant facts?", "U", fs=FS - 1)
 box(X[2] + 0.16, y2 + sh + sg, w - 0.16, sh, "$\\pi_S^{\\ g}$ serves", "S")
 box(X[2] + 0.16, y2, w - 0.16, sh, "teacher serves", "T")
 arrow(X[0] + w, y2 + kh / 2, X[1], y2 + kh / 2)

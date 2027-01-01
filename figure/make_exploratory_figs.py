@@ -89,7 +89,7 @@ bits("usable_bits", [
     ("On the manifold", NEW, [("Same decision, weights", "Weights, same decision"), ("Same decision, prompt", "Prompt, same decision"),
                               ("Irrelevant change, weights", "neither changes")]),
     ("Off the manifold", OWN, [("Another decision, weights", "Weights, another decision"), ("Another decision, prompt", "Prompt, another decision"),
-                               ("Deciding change, weights", "fact or wish changes")])],
+                               ("Relevant change, weights", "fact or wish changes")])],
      (3.25, 1.62), .44, (-.62, .72), .20)
 
 # ---------------------------------------------------------------- takeover in live conversations
