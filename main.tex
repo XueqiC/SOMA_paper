@@ -47,7 +47,7 @@
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 \theoremstyle{problem}
-\newtheorem{problem}{Problem}% numbered on its own: Problem 1 (RAI A143)
+\newtheorem{problem}{Problem}% numbered on its own: Problem 1
 
 % generated table rows: the primitive input keeps booktabs rules next to the file working
 \makeatletter\newcommand{\rowinput}[1]{\@@input #1.tex }\makeatother
@@ -94,7 +94,7 @@
 % Abstract. Numbers: agent/reports/test_2026-12-22/test_report_r1ctrl.partial2.txt (gap closed by the student alone 72.6%; rule 0.646, teacher 0.654, cost 41.6%, excess +0.062).
 % Confidence switching: rule - confidence pass^1 +0.054 [+0.006,+0.100], cost 41.6% against 39.1% (difference +0.025 [-0.025,+0.077]); test_report_r1ctrl.final.txt.
 \begin{abstract}
-Large language model agents solve multi-turn tool tasks reliably but call a large model at every step, and small models fail too often to replace them. We propose \method{}, which serves such an agent with a distilled student and hands single steps back to the teacher. \method{} builds on local manifold approximation: the gap to the teacher is the expected sum of the success that the student's served steps give away, so agreement matters most where one step can change the outcome. The student is trained with on-policy reverse-KL distillation: it samples its own steps and the teacher scores every token. At serving time the teacher generates one step after a tool error, an empty student step, or a request for confirmation, without router training. On the retail and airline domains of $\tau^2$-bench with Gemma-4-31B and Gemma-4-E2B, the student alone closes 73\% of the $\text{pass}^1$ gap between the base model and the teacher. \method{} reaches a $\text{pass}^1$ of 64.6\% against the teacher's 65.4\% at 41.6\% of the teacher's generated tokens, and exceeds conversation mixing at the same cost by 6.2 points and confidence switching at a similar cost by 5.4 points. A learned router does not improve on the events.
+Large language model agents solve multi-turn tool tasks reliably but call a large model at every step, and small models fail too often to replace them. We ask which part of a conversation a small model can take over. On eight benchmarks, the new information of a turn has a long tail, and in this tail the small model lacks computation and not information. We view the large model as a function from histories to decisions and call the histories with the same decision a local manifold. Samples on it give a student the decision but, for any learning procedure, not the end of the manifold. \method{} follows this result. It distills a student on its own steps, hands single steps to the teacher on observable events, and lets the student take them over when a request returns and the facts that the teacher named are unchanged. On two domains of $\tau^2$-bench, \method{} reaches a $\text{pass}^1$ of 64.6\% against the teacher's 65.4\% at 41.6\% of its generated tokens, 6.2 points above conversation mixing at the same cost. On recurring requests, takeovers save a further 44\% of the teacher's steps, and local approximation lowers the student's conflict with the teacher from 27.2\% to 16.6\%.
 \end{abstract}
 
 
@@ -102,7 +102,7 @@ Large language model agents solve multi-turn tool tasks reliably but call a larg
 \input{prelim}
 \input{exploratory}
 \input{method}
-\input{experiments}
+\input{experiments}% settings; inputs exp_results
 \input{related}
 \input{conclusion}
 \input{statements}% Limitations, AI Disclosure Statement (placeholder) and Impact Statement

@@ -1,24 +1,81 @@
 \section{Exploratory Study}\label{sec:explore}
-% TRAIN split only. Teacher: soma_teach_*_train_55702754 (4 trials); student: the FIRST-STAGE student, soma_loni_v3tbs0s522_full_*_train4 (4 trials).
-% Numbers: agent/code/explore_nums.py -> agent/reports/train_2026-12-18/{explore_nums_c.txt, anatomy_train_c.json} (recomputed 2026-12-22;
-% the earlier draft used the student without a thinking budget, v1s522). The second stage is motivated by this study, so it must not use the second-stage student.
+% Numbers: agent/reports/prelim_2027-01-01/{measure,locate,means,figs,prop2_check}.txt. Figures: figure/make_exploratory_figs.py.
+% Info split: agent/reports/think_2026-12-28/info_turn_summary_K8.json, reading R2. Deciding facts: locate.txt. Thought: measure.txt.
 
-Before designing the serving rule, we ask where the tokens of a conversation go and how conversations fail when a distilled student serves alone. We use the 104 training tasks for this study, so the rule is not chosen on test data. We compare the teacher's four conversations per task with four conversations of the student after the first training stage (\S\ref{sec:distill}). The student has seen teacher steps from 80 of these tasks, so its success rate here does not measure generalization, and we only study how it fails. Figure~\ref{fig:anatomy} assigns each failed conversation to the first matching class: an error loop, a wrong write (the agent called a write tool but the final database differs from the goal), a missing write (the goal requires a write the agent never made), or other.
+This section asks which part of a conversation a small model can take over, and what it needs for this. Appendices~\ref{sec:app_proof} to~\ref{sec:app_measure} contain the proofs and the details of the measurements.
+
+\begin{figure*}[t]
+  \centering
+  \begin{subfigure}[b]{0.575\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figure/info_turns_a.pdf}
+    \caption{New information per turn}
+    \label{fig:infoturns_a}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.413\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figure/info_turns_b.pdf}
+    \caption{Sources of a turn's information}
+    \label{fig:infoturns_b}
+  \end{subfigure}
+  \caption{The long tail of new information on eight agent benchmarks, by progress of the conversation (Eq.~\ref{eq:turninfo}). (a) New information per turn, relative to the part of the conversation with the most. (b) The three shares of Eq.~\ref{eq:turninfo}, averaged over the benchmarks.}
+  \label{fig:infoturns}
+\end{figure*}
+
+\noindent\textbf{The long tail of a conversation.} A small model can take over only if the rest of the conversation builds on what is already there. We therefore measure how much each turn adds. Let $u_k$ be the content of turn $k$, $u_{<k}$ the turns before it, and $u'_{<k}$ the earlier turns of another conversation of the same benchmark. With $\ell$ the negative log-likelihood under a fixed language model, the information of a turn splits into
+\begin{align}\label{eq:turninfo}
+\ell(u_k) ={}& \underbrace{\ell(u_k \mid u_{<k})}_{\text{new}} + \underbrace{\ell(u_k \mid u'_{<k}) - \ell(u_k \mid u_{<k})}_{\text{own earlier turns}} \nonumber\\
+&+ \underbrace{\ell(u_k) - \ell(u_k \mid u'_{<k})}_{\text{any conversation}}.
+\end{align}
+Figure~\ref{fig:infoturns} shows a long tail on eight agent benchmarks. The new information per turn is large in the early turns and then levels off. Its share falls from 92\% in the first sixth of a conversation to 35\% in the last, while the share that only the conversation's own earlier turns supply rises from 3\% to 33\%. The early turns build a context that calls for the teacher, and the tail works within it, where a student can serve. The tail does not start at a fixed turn, however. At 167 live decisions, the teacher had read only 7\% $[2, 12]$ of the deciding facts before the current turn, so the choice between the two models belongs at every step.
+
+\noindent\textbf{What the student lacks in the tail.} The teacher sees nothing that the student does not see. If the student read only a summary $Z$ of the history $H$, its divergence from the teacher would split into lost evidence and unused evidence,
+\begin{align}\label{eq:evidence}
+\mathbb{E}\,\mathrm{KL}\big(P_T(\cdot \mid H) \,\|\, P_S(\cdot \mid Z)\big) ={}& I(D; H \mid Z) \nonumber\\
++\ \mathbb{E}\,\mathrm{KL}\big(&P_T(\cdot \mid Z) \,\|\, P_S(\cdot \mid Z)\big),
+\end{align}
+where $D$ is the teacher's decision. Our student reads the full history, so the first term is zero, and the whole gap is evidence that the student does not turn into the decision. A test at 298 histories agrees. The student's decision conflicts with the teacher's in 23.4\% of the samples. When it continues from the teacher's finished thought, which is computed from the same history, the rate falls to 9.9\%, and the teacher conflicts with itself in 6.7\%. The student thus lacks computation and not information.
+
+\noindent\textbf{Local manifold approximation.} The teacher is a function that maps a history to a decision, $h \mapsto P_T(\cdot \mid h)$, and every step that it serves is a sample of this function. A small model cannot represent the whole function, but a conversation needs it only at the histories that it reaches. We group histories by the value of the function.
+\begin{definition}[Local manifold]\label{def:manifold}
+The local manifold of a history $h$ is $\mathcal{M}(h) = \{h' : P_T(\cdot \mid h') = P_T(\cdot \mid h)\}$, the set of histories at which the teacher decides as it does at $h$.
+\end{definition}
+\begin{definition}[Local manifold approximation]\label{def:lma}
+Let $\mathcal{D}$ be decisions of the teacher sampled at histories of $\mathcal{M}(h^{*})$. A local manifold approximation is a procedure $\mathcal{A}$ that turns $\pi_S$ and $\mathcal{D}$ into a student $\pi_{\mathcal{A}}$ whose decisions $P_{\mathcal{A}}(\cdot \mid h)$ are close to $P_T(\cdot \mid h^{*})$ for $h \in \mathcal{M}(h^{*})$.
+\end{definition}
+The manifold is defined by what the teacher does, and not by a distance between texts, hidden states, or parameters. Moving along it changes the wording, the order of the lookups, or a fact that does not matter, and moving across it changes the decision. The procedure $\mathcal{A}$ may change the student's weights or only what the student reads, and the results below hold for every choice.
+
+\noindent\textbf{What samples can and cannot give.} Let $V_T(h)$ be the probability of success when $\pi_T$ serves every step from $h$ on, and $Q_T(h, y)$ the same after step $y$ is taken at $h$.
+\begin{proposition}[Gap decomposition]\label{prop:gap}
+Let $\mathcal{S}$ be the steps that the student serves, $y_t$ the step served at $h_t$, and $\delta_t = V_T(h_t) - Q_T(h_t, y_t)$. Then
+\begin{equation}\label{eq:gap}
+J(\pi_T) - J(\rho) = \mathbb{E}_{\rho}\Big[\sum_{t \in \mathcal{S}} \delta_t\Big],
+\end{equation}
+and $\mathbb{E}[\delta_t] \le \omega(h_t)\, \mathrm{TV}\big(P_S(\cdot \mid h_t), P_T(\cdot \mid h_t)\big) + \epsilon_\phi(h_t)$, where $\omega(h)$ is the range of $Q_T(h, \cdot)$ and $\epsilon_\phi(h)$ its largest difference between two steps with the same decision.
+\end{proposition}
+This is the performance difference lemma~\citep{kakade2002approximately} for a rule that mixes two agents. Agreement with the teacher thus matters in the decision and at the steps that can change the outcome. The next result says how far samples from one manifold take any student.
+\begin{proposition}[Limits of local samples]\label{prop:limits}
+Let $\pi_{\mathcal{A}}$ be the result of any procedure $\mathcal{A}$ from samples $\mathcal{D}$ on $\mathcal{M}(h^{*})$.
+
+(a) Value. At every $h \in \mathcal{M}(h^{*})$, $\mathbb{E}[\delta] \le \omega(h)\, \mathrm{TV}\big(P_{\mathcal{A}}(\cdot \mid h), P_T(\cdot \mid h^{*})\big) + \epsilon_\phi(h)$.
+
+(b) End. Let $h$ be a history that $\mathcal{D}$ does not contain, and let $T'$ agree with $T$ except that it decides at $h$ as at $h^{*}$. For one of the two teachers, $P_{\mathcal{A}}(\cdot \mid h)$ has a total variation distance of at least $\tfrac{1}{2}\, \mathrm{TV}\big(P_T(\cdot \mid h^{*}), P_T(\cdot \mid h)\big)$ from the teacher's decision at $h$.
+
+(c) Key. If the student returns the sampled decision whenever a key $K = \kappa(H)$ agrees, with any answer distribution $r(\cdot \mid K)$, then $\mathbb{E}\,\mathrm{KL}\big(P_T(\cdot \mid H) \,\|\, r(\cdot \mid K)\big) \ge I(D; H \mid K)$. The best $r$ attains this bound, which is zero if and only if the key determines the local manifold almost surely.
+\end{proposition}
+By (a), one decision of the teacher serves its whole manifold. By (b), no procedure can tell from the samples where the manifold ends, since they fit a teacher that changes its decision at $h$ and one that does not. By (c), a check before reuse must hold everything that moves a history across the manifold and may ignore everything that varies along it.
+
+\noindent\textbf{Core principle.} \method{} rests on the following principle. \textit{The value of a decision comes from samples on its manifold. The end of the manifold does not, so it has to be asked from the teacher and checked before the student takes over.}
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\columnwidth]{figure/failure_anatomy.pdf}
-  \caption{Outcomes of the teacher and the first-stage student on the training tasks (four trials each, percent of conversations). Other includes infrastructure errors.}
-  \label{fig:anatomy}
+  \includegraphics[width=\columnwidth]{figure/usable_bits.pdf}
+  \caption{Usable information that samples of the teacher add per decision (Eq.~\ref{eq:usable}), with 95\% intervals. The procedure changes the student's weights or only its prompt. Table~\ref{tab:measure} lists the sizes.}
+  \label{fig:bits}
 \end{figure}
 
-% Numbers: agent/code/think_2026-12-18/{turn_profile_data,prelim_pattern,confirm_precision}.py, reports/train_2026-12-18/turn_profile_fig.json. Figure and details: Appendix sec:app_profile.
-\noindent\textbf{Cost concentrates by step type, not by turn.} The simplest rule is a fixed switch, in which the teacher serves the opening turns and the student serves the rest. On these tasks, however, the critical steps come late. The teacher never calls a write tool in the first turn, and 90\% of its write steps on retail and 86\% on airline fall in the third turn or later. A fixed switch would leave these steps to the student. The cost concentrates in one type of step instead. Requests for the user's confirmation are 17\% and 18\% of the teacher's steps but 40\% and 39\% of its generated tokens (Appendix~\ref{sec:app_profile}).
-
-\noindent\textbf{Tool errors.} A tool error is a strong sign that the student is about to fail. On retail, the student succeeds in 16\% of the conversations that contain a tool error and in 45\% of the others. On airline, the rates are 24\% and 59\%. The teacher recovers more often and still succeeds in 41\% and 63\% of its conversations with an error. In the worst case the student repeats the failing call until the conversation reaches the limit of ten tool errors. This happens in five airline conversations, in which the booking call keeps failing on a malformed payment argument, and never to the teacher, which corrects the same mistake after one or two errors.
-
-\noindent\textbf{Wrong writes.} Most failures leave no error trace: 128 of the student's 181 failed retail conversations contain no tool error. Wrong writes separate the two models. They end 34\% of the student's retail conversations and 16\% of the teacher's, while missing writes are equally common, with 22\% for both. On airline, wrong writes rise from 13\% for the teacher to 27\% for the student, and missing writes rise from 4\% to 11\%.
-
-\noindent\textbf{The plan comes before the write.} The policies of both domains require the agent to list the action details and to obtain explicit confirmation from the user before any database change. The teacher follows this rule closely. On retail, 100\% of its write steps come after a request for confirmation, and on airline 97\% do. For the student the shares are 93\% and 69\%. When the student calls a write tool, the user has therefore usually approved a plan that the student wrote. A check at the write step can only repeat or withdraw this plan, while one at the request can still correct it (Appendix~\ref{sec:app_div}).
-
-These observations suggest two moments for help: after a tool error and before the agent asks the user to confirm an action (\S\ref{sec:handback}).
+\noindent\textbf{Evidence.} Given the history, a fresh decision of the teacher is independent of $\mathcal{D}$, so the samples hold nothing new for an ideal reader. What they add is usable information~\citep{xu2020theory} for this student,
+\begin{equation}\label{eq:usable}
+G = \mathbb{E}\big[\log_2 P_{\mathcal{A}}(D \mid h) - \log_2 P_S(D \mid h)\big],
+\end{equation}
+which can be negative. Figure~\ref{fig:bits} compares two unrelated procedures on the same samples. One updates the student's weights, and the other leaves the student unchanged and shows it the teacher's step in the prompt. At histories of new conversations that call for the sampled decision, they add 0.46 and 0.31 bits. At histories that call for another decision, neither shows a gain. The value thus follows the manifold and not the procedure. The end behaves as (b) predicts. When a deciding fact or the customer's wish changes, the student with updated weights repeats the old decision in 20.0\% of the samples, against 6.0\% without the update, and $G$ falls to $-0.24$ bits $[-0.45, -0.02]$. A change that does not matter leaves the gain in place.
