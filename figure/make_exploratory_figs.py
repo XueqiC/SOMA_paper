@@ -91,11 +91,6 @@ bits("usable_bits", [
     ("Off the manifold", OWN, [("Another decision, weights", "Weights, another decision"), ("Another decision, prompt", "Prompt, another decision"),
                                ("Deciding change, weights", "fact or wish changes")])],
      (3.25, 1.62), .44, (-.62, .72), .20)
-    ("Off the manifold", OWN, [("Another decision, same request", "Another decision, same request"),
-                               ("Later in the sampled conversation", "Later in the sampled conversation"),
-                               ("A deciding fact changes", "A deciding fact changes"), ("The customer changes the wish", "The customer changes the wish"),
-                               ("Samples of another request", "Samples of another request")])],
-     (3.25, 2.2), .53, (-.66, .85), .145)
 
 # ---------------------------------------------------------------- takeover in live conversations
 fig, ax = plt.subplots(figsize=(1.72, 1.42), gridspec_kw=dict(left=.23, right=.99, top=.80, bottom=.135))
