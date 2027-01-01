@@ -69,11 +69,11 @@ since $\sum_d P_S(d)\, P_T(d) \le \sum_d \min\{P_S(d), P_T(d)\} = 1 - \mathrm{TV
 \section{Proof of Proposition~\ref{prop:limits}}\label{sec:app_limits}
 % Numerical check of all parts on 20,000 random examples: agent/code/prelim_2027-01-01/prop2_check.py -> agent/reports/prelim_2027-01-01/prop2_check.txt.
 
-All three parts follow from standard inequalities. What they add is the separation of what samples can supply from what they cannot.
+All three parts follow from standard inequalities. Their purpose is to separate what samples can teach from what they cannot.
 
 \noindent\textbf{Part (a).} The bound of Proposition~\ref{prop:gap} holds for any student, so it holds for $\pi_{\mathcal{A}}$, and $P_T(\cdot \mid h) = P_T(\cdot \mid h^{*})$ on $\mathcal{M}(h^{*})$ by definition.
 
-\noindent\textbf{Part (b).} The two teachers decide alike at every sampled history, so $\mathcal{D}$ has the same distribution under both, and so has the student that $\mathcal{A}$ returns. This remains true if $\mathcal{A}$ is randomized, with $P_{\mathcal{A}}$ the decision distribution averaged over $\mathcal{D}$ and the randomness of $\mathcal{A}$. At $h$ the first teacher decides by $P_T(\cdot \mid h)$ and the second by $P_T(\cdot \mid h^{*})$. By the triangle inequality the two distances of $P_{\mathcal{A}}(\cdot \mid h)$ sum to at least $\mathrm{TV}(P_T(\cdot \mid h^{*}), P_T(\cdot \mid h))$, so one of them is at least half of it. The bound is a worst case over teachers. A student that already knows the rule behind the decision can do better for the real teacher, and whether it does is an empirical question. The argument uses only that $h$ was not sampled. Samples on both sides of an end can locate it, which is why \S\ref{sec:exp_key} also tests samples with changed facts.
+\noindent\textbf{Part (b).} The two teachers decide alike at every sampled history, so $\mathcal{D}$ has the same distribution under both, and so has the student that $\mathcal{A}$ returns. This remains true if $\mathcal{A}$ is randomized, with $P_{\mathcal{A}}$ the decision distribution averaged over $\mathcal{D}$ and the randomness of $\mathcal{A}$. At $h$ the first teacher decides by $P_T(\cdot \mid h)$ and the second by $P_T(\cdot \mid h^{*})$. By the triangle inequality the two distances of $P_{\mathcal{A}}(\cdot \mid h)$ sum to at least $\mathrm{TV}(P_T(\cdot \mid h^{*}), P_T(\cdot \mid h))$, so one of them is at least half of it. The bound is a worst case over teachers. A student that already knows the rule behind the decision can do better for the real teacher, and whether it does is an empirical question. The argument uses only that $h$ was not sampled. In contrast, samples on both sides of a boundary can locate it, which is why \S\ref{sec:exp_key} also tests samples with changed facts.
 
 \noindent\textbf{Part (c).} Let $\bar P(\cdot \mid k) = \mathbb{E}[P_T(\cdot \mid H) \mid K = k]$. Since $K$ is a function of $H$, this is the distribution of $D$ given $K = k$. Adding and subtracting $\log \bar P(D \mid K)$ gives
 \begin{align*}
@@ -81,9 +81,16 @@ All three parts follow from standard inequalities. What they add is the separati
 &\quad = \mathbb{E}\big[\mathrm{KL}(P_T(\cdot \mid H) \,\|\, \bar P(\cdot \mid K))\big] \\
 &\qquad + \mathbb{E}\big[\mathrm{KL}(\bar P(\cdot \mid K) \,\|\, r(\cdot \mid K))\big].
 \end{align*}
-The first term is $I(D; H \mid K)$. The second is nonnegative and zero for $r = \bar P$. The first is zero if and only if $P_T(\cdot \mid H) = \bar P(\cdot \mid K)$ almost surely, that is, if $P_T(\cdot \mid H)$ is a function of $K$, which means that $K$ determines $\mathcal{M}(H)$. The manifold itself is such a key, and it is a function of every other one, so it is the coarsest key that loses nothing. In the language of statistics, it is the minimal sufficient statistic of the history for the teacher's decision. Equation~\ref{eq:evidence} is the same identity with $Z$ in the place of $K$ and $P_S(\cdot \mid Z)$ in the place of $r$.
+The first term is $I(D; H \mid K)$. The second is nonnegative and zero for $r = \bar P$. The first is zero if and only if $P_T(\cdot \mid H) = \bar P(\cdot \mid K)$ almost surely, that is, if $P_T(\cdot \mid H)$ is a function of $K$, which means that $K$ determines $\mathcal{M}(H)$. The manifold itself is such a key, and it is a function of every other one, so it is the coarsest key that loses nothing. In the language of statistics, it is the minimal sufficient statistic of the history for the teacher's decision.
 
-\noindent\textbf{Scope.} Part (c) describes a student that returns the sampled decision whenever the key agrees. A student that reads the whole history is not bound by it, and \method{} checks the key before the student decides.
+\noindent\textbf{Evidence and its use.} The same identity separates the two reasons of \S\ref{sec:explore} for which a student can differ from the teacher. Suppose that the student reads only a summary $Z$ of the history $H$. With $Z$ in the place of $K$ and $P_S(\cdot \mid Z)$ in the place of $r$, we obtain
+\begin{align}\label{eq:evidence}
+\mathbb{E}\,\mathrm{KL}\big(P_T(\cdot \mid H) \,\|\, P_S(\cdot \mid Z)\big) ={}& I(D; H \mid Z) \nonumber\\
++\ \mathbb{E}\,\mathrm{KL}\big(&\bar P(\cdot \mid Z) \,\|\, P_S(\cdot \mid Z)\big).
+\end{align}
+The first term is evidence that the summary has lost, and the second is evidence that the student has but does not use correctly. Our student reads the full history, so $Z = H$ and the first term is zero.
+
+\noindent\textbf{Scope.} Part (c) describes a student that returns the sampled decision whenever the key agrees. A student that reads the whole history is not bound by it, but \method{} still checks the key first, because part (b) shows that the student may not notice a change by itself.
 
 \section{Measurements of the Exploratory Study}\label{sec:app_measure}
 % Numbers: agent/reports/prelim_2027-01-01/{measure,locate,means,figs}.txt; X52, X53: agent/data/lma_x52, lma_x53.
@@ -113,7 +120,7 @@ The first term is $I(D; H \mid K)$. The second is nonnegative and zero for $r = 
   \end{tabular}
 \end{table}
 
-\noindent\textbf{Bits in Table~\ref{tab:keys}.} Let $B$ indicate that the teacher's decision at the changed history conflicts with the sampled one. The table reports $H(B \mid K)$, where $K$ is the answer of the key, reuse or refuse. Since $I(B; H \mid K) = H(B \mid K) - H(B \mid H)$ and the last term is the same for every key, differences between rows are differences of $I(B; H \mid K)$. When the key determines the sampled decision, $B$ is a function of $D$ and $K$, so $I(B; H \mid K) \le I(D; H \mid K)$.
+\noindent\textbf{Bits in Table~\ref{tab:keys}.} Let $B$ indicate that the teacher's decision at the changed history conflicts with the sampled one. The table reports $H(B \mid K)$, where $K$ is the answer of the check, accept or refuse. Since $I(B; H \mid K) = H(B \mid K) - H(B \mid H)$ and the last term is the same for every check, differences between rows are differences of $I(B; H \mid K)$. When the key determines the sampled decision, $B$ is a function of $D$ and $K$, so $I(B; H \mid K) \le I(D; H \mid K)$.
 
 \section{Context Dependence of the Agent's Output}\label{sec:app_trace}
 
@@ -367,7 +374,7 @@ Table~\ref{tab:ablation} gives the serving-side ablation of \S\ref{sec:exp_ablat
   \end{tabular}
 \end{table*}
 
-\noindent\textbf{Keys.} The 273 histories of Table~\ref{tab:keys} are versions of 167 histories from 58 requests in which one field of a record is changed consistently. Sixty further versions are left out because two samples of the teacher disagree with each other or were cut. The key of the objects in the step compares all fields of the orders, items, and flights that the step mentions. The check of the wish was measured on 223 further histories from 58 requests, in which a sentence of another model changes the customer's wish or adds a remark without effect.
+\noindent\textbf{Checks before reuse.} The 273 histories of Table~\ref{tab:keys} are versions of 167 histories from 58 requests in which one field of a record is changed consistently. Sixty further versions are left out because two samples of the teacher disagree with each other or were cut. The check of the objects in the step compares all fields of the orders, items, and flights that the step mentions. The check of the wish was measured on 223 further histories from 58 requests, in which a sentence of another model changes the customer's wish or adds a remark without effect.
 
 \section{Learned Router}\label{sec:app_router}
 % Sources: agent/code/onp_train.py (ValueHead; output 0, MSE on log1p of the detached mean reverse KL; vh_backprop false),

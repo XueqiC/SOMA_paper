@@ -37,19 +37,19 @@ B = [("tau2-bench", r"$\tau^2$-bench", "#41708f", "o"), ("BFCL", "BFCL", "#b0603
      ("SWE-bench", "SWE-bench", "#a08432", "v"), ("SWE-agent", "SWE-agent", "#4a4e69", "P"), ("ALFWorld", "ALFWorld", "#4e8578", "X"),
      ("SciWorld", "ScienceWorld", "#b06a86", "<"), ("WebShop", "WebShop", "#8c8c8c", ">")]
 x = D["x"]
-fig, ax = plt.subplots(figsize=(3.9, 1.55), gridspec_kw=dict(left=.13, right=.67, top=.97, bottom=.225))
+fig, ax = plt.subplots(figsize=(3.25, 1.38), gridspec_kw=dict(left=.16, right=.66, top=.97, bottom=.245))
 clean(ax, "y")
 for g, lab, c, m in B:
     ax.plot(x, D["rel"][g], color=c, marker=m, ms=2.8, lw=0.9, alpha=0.75, label=lab)
 mean = [sum(D["rel"][g][i] for g, *_ in B) / len(B) for i in range(len(x))]
 ax.plot(x, mean, color="#111111", lw=2.2, label="Mean")
 ax.set_xlim(0, 100); ax.set_ylim(0, 1.05); ax.set_xticks([0, 25, 50, 75, 100]); ax.set_yticks([0, .5, 1])
-ax.set_xlabel("Progress of the conversation (%)", labelpad=2); ax.set_ylabel("New information per turn\n(relative to the largest)", labelpad=3)
-ax.legend(loc="center left", bbox_to_anchor=(1.02, .5), frameon=False, fontsize=FS - .5, handlelength=1.6, labelspacing=.14, handletextpad=.5, borderaxespad=0)
+ax.set_xlabel("Progress of the conversation (%)", labelpad=2); ax.set_ylabel("New information\n(relative)", labelpad=3)
+ax.legend(loc="center left", bbox_to_anchor=(1.03, .46), frameon=False, fontsize=FS - .5, handlelength=1.6, labelspacing=.1, handletextpad=.5, borderaxespad=0)
 save(fig, "info_turns_a")
 
 # ---------------------------------------------------------------- shares of a turn's information
-fig, ax = plt.subplots(figsize=(2.8, 1.55), gridspec_kw=dict(left=.195, right=.955, top=.845, bottom=.225))
+fig, ax = plt.subplots(figsize=(3.25, 1.38), gridspec_kw=dict(left=.16, right=.975, top=.845, bottom=.245))
 clean(ax)
 lo, wd = [0.0] * len(x), (x[1] - x[0]) * .8
 for key, (f, e), lab in (("share_new", NEW, "New"), ("share_spec", OWN, "Own earlier turns"), ("share_gen", ANY, "Any conversation")):
@@ -60,7 +60,7 @@ for key, (f, e), lab in (("share_new", NEW, "New"), ("share_spec", OWN, "Own ear
             ax.text(xi, l0 + z / 2, "%d" % round(z), ha="center", va="center", fontsize=FS - .5, color=INK)
     lo = [a + b for a, b in zip(lo, v)]
 ax.set_xlim(0, 100); ax.set_ylim(0, 100.5); ax.set_xticks([0, 25, 50, 75, 100]); ax.set_yticks([0, 50, 100])
-ax.set_xlabel("Progress of the conversation (%)", labelpad=2); ax.set_ylabel("Share of the turn's\ninformation (%)", labelpad=2)
+ax.set_xlabel("Progress of the conversation (%)", labelpad=2); ax.set_ylabel("Share of a\nturn (%)", labelpad=1)
 ax.legend(loc="lower center", bbox_to_anchor=(.46, .985), ncol=3, frameon=False, fontsize=FS - .5, handlelength=1.0, columnspacing=.8, handletextpad=.4, borderaxespad=0)
 save(fig, "info_turns_b")
 

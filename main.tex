@@ -60,12 +60,12 @@
 \newcommand{\method}{SOMA}% method name in one place (writing guide P.4)
 
 % Running head. The style falls back to "Title Suppressed Due to Excessive Size" if this does not fit on one line.
-\icmltitlerunning{SOMA: Serving Multi-Turn Agents with a Distilled Student and Event-Triggered Teacher Handback}
+\icmltitlerunning{SOMA: Efficient Multi-turn LLM Serving via Small Language Model}
 
 \begin{document}
 
 \twocolumn[
-  \icmltitle{SOMA: Serving Multi-Turn Agents with a Distilled Student and Event-Triggered Teacher Handback}
+  \icmltitle{SOMA: Efficient Multi-turn LLM Serving via Small Language Model}
 
   % Author block. The style prints "Anonymous Authors" instead of it unless the [accepted] or [preprint] option is set.
   % TODO(author): the source carried no author names (\author{Anonymous ACL submission}); the entries below are
@@ -94,7 +94,7 @@
 % Abstract. Numbers: agent/reports/test_2026-12-22/test_report_r1ctrl.partial2.txt (gap closed by the student alone 72.6%; rule 0.646, teacher 0.654, cost 41.6%, excess +0.062).
 % Confidence switching: rule - confidence pass^1 +0.054 [+0.006,+0.100], cost 41.6% against 39.1% (difference +0.025 [-0.025,+0.077]); test_report_r1ctrl.final.txt.
 \begin{abstract}
-Large language model agents solve multi-turn tool tasks reliably but call a large model at every step, and small models fail too often to replace them. We ask which part of a conversation a small model can take over. On eight benchmarks, the new information of a turn has a long tail, and in this tail the small model lacks computation and not information. We view the large model as a function from histories to decisions and call the histories with the same decision a local manifold. Samples on it give a student the decision but, for any learning procedure, not the end of the manifold. \method{} follows this result. It distills a student on its own steps, hands single steps to the teacher on observable events, and lets the student take them over when a request returns and the facts that the teacher named are unchanged. On two domains of $\tau^2$-bench, \method{} reaches a $\text{pass}^1$ of 64.6\% against the teacher's 65.4\% at 41.6\% of its generated tokens, 6.2 points above conversation mixing at the same cost. On recurring requests, takeovers save a further 44\% of the teacher's steps, and local approximation lowers the student's conflict with the teacher from 27.2\% to 16.6\%.
+Large language models serve multi-turn agent conversations reliably, but they are expensive, because every step processes the whole history. Small models are much cheaper, but they fail too often to replace a large one. We therefore ask which part of a conversation a small model can take over. On eight benchmarks, early turns bring the most new information, while later turns mostly build on known context. In these later turns, the small model lacks computation rather than information: it sees the same history, but decides differently. It can learn the right decision from a few examples, because the large model decides alike on a whole set of histories, which we call a local manifold. However, such examples cannot reveal where the manifold ends. We therefore propose \method{}, which distills the small model on its own steps and hands risky steps back to the large model. When a request returns, the small model takes over these steps if the facts behind the decision are unchanged. On two domains of $\tau^2$-bench, \method{} succeeds in 64.6\% of the conversations, against 65.4\% for the large model, at 41.6\% of its generated tokens. On recurring requests, takeovers save a further 44\% of its steps.
 \end{abstract}
 
 

@@ -2,50 +2,45 @@
 % Numbers: agent/reports/prelim_2027-01-01/{measure,locate,means,figs,prop2_check}.txt. Figures: figure/make_exploratory_figs.py.
 % Info split: agent/reports/think_2026-12-28/info_turn_summary_K8.json, reading R2. Deciding facts: locate.txt. Thought: measure.txt.
 
-This section asks which part of a conversation a small model can take over, and what it needs for this. Appendices~\ref{sec:app_proof} to~\ref{sec:app_measure} contain the proofs and the details of the measurements.
+This section asks which part of a conversation a small model can take over, what it needs from the teacher for this, and what the teacher's examples cannot teach it. The answers lead to the core principle of \method{}. Proofs and measurement details are in Appendices~\ref{sec:app_proof} to~\ref{sec:app_measure}.
 
-\begin{figure*}[t]
+\begin{figure}[t]
   \centering
-  \begin{subfigure}[b]{0.575\textwidth}
+  \begin{subfigure}[b]{\columnwidth}
     \centering
     \includegraphics[width=\textwidth]{figure/info_turns_a.pdf}
-    \caption{New information per turn}
+    \caption{Amount of new information per turn}
     \label{fig:infoturns_a}
-  \end{subfigure}\hfill
-  \begin{subfigure}[b]{0.413\textwidth}
+  \end{subfigure}
+  \begin{subfigure}[b]{\columnwidth}
     \centering
     \includegraphics[width=\textwidth]{figure/info_turns_b.pdf}
-    \caption{Sources of a turn's information}
+    \caption{Sources of a turn's information, mean of the benchmarks}
     \label{fig:infoturns_b}
   \end{subfigure}
-  \caption{The long tail of new information on eight agent benchmarks, by progress of the conversation (Eq.~\ref{eq:turninfo}). (a) New information per turn, relative to the part of the conversation with the most. (b) The three shares of Eq.~\ref{eq:turninfo}, averaged over the benchmarks.}
+  \caption{The long tail of new information on eight agent benchmarks (Eq.~\ref{eq:turninfo}). In (a), each curve is relative to its largest value.}
   \label{fig:infoturns}
-\end{figure*}
+\end{figure}
 
-\noindent\textbf{The long tail of a conversation.} A small model can take over only if the rest of the conversation builds on what is already there. We therefore measure how much each turn adds. Let $u_k$ be the content of turn $k$, $u_{<k}$ the turns before it, and $u'_{<k}$ the earlier turns of another conversation of the same benchmark. With $\ell$ the negative log-likelihood under a fixed language model, the information of a turn splits into
+\noindent\textbf{The long tail of a conversation.} A small model can take over more easily when a turn brings little new information. We therefore measure the new information in each turn. Let $u_k$ be the content of turn $k$, $u_{<k}$ the turns before it, and $u'_{<k}$ the earlier turns of another conversation of the same benchmark. With the negative log-likelihood $\ell$ under a fixed model, the information of a turn has three parts,
 \begin{align}\label{eq:turninfo}
 \ell(u_k) ={}& \underbrace{\ell(u_k \mid u_{<k})}_{\text{new}} + \underbrace{\ell(u_k \mid u'_{<k}) - \ell(u_k \mid u_{<k})}_{\text{own earlier turns}} \nonumber\\
 &+ \underbrace{\ell(u_k) - \ell(u_k \mid u'_{<k})}_{\text{any conversation}}.
 \end{align}
-Figure~\ref{fig:infoturns} shows a long tail on eight agent benchmarks. The new information per turn is large in the early turns and then levels off. Its share falls from 92\% in the first sixth of a conversation to 35\% in the last, while the share that only the conversation's own earlier turns supply rises from 3\% to 33\%. The early turns build a context that calls for the teacher, and the tail works within it, where a student can serve. The tail does not start at a fixed turn, however. At 167 live decisions, the teacher had read only 7\% $[2, 12]$ of the deciding facts before the current turn, so the choice between the two models belongs at every step.
+Figure~\ref{fig:infoturns} shows a long tail on eight agent benchmarks. In the first sixth of a conversation, 92\% of a turn's information is new. This share falls to 35\% in the last sixth, while the share that comes from the conversation's own earlier turns rises from 3\% to 33\%. This suggests a division of work: the teacher handles the early turns, which bring the most new information, and the student serves the tail, which mostly builds on known context. However, the tail does not start at a fixed turn, because important facts can still arrive late. At 167 live decisions, only 7\% $[2, 12]$ of the facts that decide the teacher's step had been read before the current turn. The choice between teacher and student must therefore be made at every step, and not once per conversation.
 
-\noindent\textbf{What the student lacks in the tail.} The teacher sees nothing that the student does not see. If the student read only a summary $Z$ of the history $H$, its divergence from the teacher would split into lost evidence and unused evidence,
-\begin{align}\label{eq:evidence}
-\mathbb{E}\,\mathrm{KL}\big(P_T(\cdot \mid H) \,\|\, P_S(\cdot \mid Z)\big) ={}& I(D; H \mid Z) \nonumber\\
-+\ \mathbb{E}\,\mathrm{KL}\big(&P_T(\cdot \mid Z) \,\|\, P_S(\cdot \mid Z)\big),
-\end{align}
-where $D$ is the teacher's decision. Our student reads the full history, so the first term is zero, and the whole gap is evidence that the student does not turn into the decision. A test at 298 histories agrees. The student's decision conflicts with the teacher's in 23.4\% of the samples. When it continues from the teacher's finished thought, which is computed from the same history, the rate falls to 9.9\%, and the teacher conflicts with itself in 6.7\%. The student thus lacks computation and not information.
+\noindent\textbf{What the student lacks.} Why does a small model still fail in the tail? There are two possible reasons: either it does not see the relevant evidence, or it does not use this evidence correctly (Eq.~\ref{eq:evidence} in Appendix~\ref{sec:app_limits}). Our student reads the same full history as the teacher, which rules out the first reason. The gap must therefore come from the second one. An experiment at 298 histories supports this. When the student works alone, its decision conflicts with the teacher's in 23.4\% of the samples. We then give it the teacher's finished thought, which adds no evidence because it is computed from the same history. The conflict falls to 9.9\%, which is close to the 6.7\% at which the teacher conflicts with itself. In short, the student lacks computation, not information.
 
-\noindent\textbf{Local manifold approximation.} The teacher is a function that maps a history to a decision, $h \mapsto P_T(\cdot \mid h)$, and every step that it serves is a sample of this function. A small model cannot represent the whole function, but a conversation needs it only at the histories that it reaches. We group histories by the value of the function.
+\noindent\textbf{Local manifold approximation.} Since the student lacks computation, it has to learn the result from the teacher. However, it needs this result only at the histories that it meets. To make this precise, we view the teacher as a function $h \mapsto P_T(\cdot \mid h)$, so that every step of the teacher is a sample of this function. Many histories have the same function value, and we group them as follows.
 \begin{definition}[Local manifold]\label{def:manifold}
-The local manifold of a history $h$ is $\mathcal{M}(h) = \{h' : P_T(\cdot \mid h') = P_T(\cdot \mid h)\}$, the set of histories at which the teacher decides as it does at $h$.
+The local manifold of a history $h$ is the set of histories with the same teacher decision, $\mathcal{M}(h) = \{h' : P_T(\cdot \mid h') = P_T(\cdot \mid h)\}$.
 \end{definition}
 \begin{definition}[Local manifold approximation]\label{def:lma}
 Let $\mathcal{D}$ be decisions of the teacher sampled at histories of $\mathcal{M}(h^{*})$. A local manifold approximation is a procedure $\mathcal{A}$ that turns $\pi_S$ and $\mathcal{D}$ into a student $\pi_{\mathcal{A}}$ whose decisions $P_{\mathcal{A}}(\cdot \mid h)$ are close to $P_T(\cdot \mid h^{*})$ for $h \in \mathcal{M}(h^{*})$.
 \end{definition}
-The manifold is defined by what the teacher does, and not by a distance between texts, hidden states, or parameters. Moving along it changes the wording, the order of the lookups, or a fact that does not matter, and moving across it changes the decision. The procedure $\mathcal{A}$ may change the student's weights or only what the student reads, and the results below hold for every choice.
+For example, suppose that a customer wants to return a delivered order. If the customer uses other words, the history stays on the same manifold, because the teacher still accepts the return. If the order has not been delivered yet, the history leaves the manifold, because the teacher now refuses. The manifold is thus defined by what the teacher decides, and not by a distance between texts, hidden states, or parameters. Likewise, the definition does not fix how the student learns, so $\mathcal{A}$ may change its weights or only its prompt.
 
-\noindent\textbf{What samples can and cannot give.} Let $V_T(h)$ be the probability of success when $\pi_T$ serves every step from $h$ on, and $Q_T(h, y)$ the same after step $y$ is taken at $h$.
+\noindent\textbf{What samples can and cannot teach.} How far can such samples take the student? To answer this, we first need to know what a step of the student costs. Let $V_T(h)$ be the probability of success when the teacher serves every step from $h$ on, and $Q_T(h, y)$ the same after step $y$ at $h$.
 \begin{proposition}[Gap decomposition]\label{prop:gap}
 Let $\mathcal{S}$ be the steps that the student serves, $y_t$ the step served at $h_t$, and $\delta_t = V_T(h_t) - Q_T(h_t, y_t)$. Then
 \begin{equation}\label{eq:gap}
@@ -53,29 +48,29 @@ J(\pi_T) - J(\rho) = \mathbb{E}_{\rho}\Big[\sum_{t \in \mathcal{S}} \delta_t\Big
 \end{equation}
 and $\mathbb{E}[\delta_t] \le \omega(h_t)\, \mathrm{TV}\big(P_S(\cdot \mid h_t), P_T(\cdot \mid h_t)\big) + \epsilon_\phi(h_t)$, where $\omega(h)$ is the range of $Q_T(h, \cdot)$ and $\epsilon_\phi(h)$ its largest difference between two steps with the same decision.
 \end{proposition}
-This is the performance difference lemma~\citep{kakade2002approximately} for a rule that mixes two agents. Agreement with the teacher thus matters in the decision and at the steps that can change the outcome. The next result says how far samples from one manifold take any student.
+In words, the total loss in success is the sum of the losses at the steps that the student serves~\citep{kakade2002approximately}. A loss is small if the student decides as the teacher does, or if the step hardly affects the outcome. The student should therefore match the teacher's decisions rather than its words. The next result shows how far samples can help.
 \begin{proposition}[Limits of local samples]\label{prop:limits}
-Let $\pi_{\mathcal{A}}$ be the result of any procedure $\mathcal{A}$ from samples $\mathcal{D}$ on $\mathcal{M}(h^{*})$.
+Let any procedure $\mathcal{A}$ produce $\pi_{\mathcal{A}}$ from samples $\mathcal{D}$ on $\mathcal{M}(h^{*})$.
 
-(a) Value. At every $h \in \mathcal{M}(h^{*})$, $\mathbb{E}[\delta] \le \omega(h)\, \mathrm{TV}\big(P_{\mathcal{A}}(\cdot \mid h), P_T(\cdot \mid h^{*})\big) + \epsilon_\phi(h)$.
+(a) Decision. If $h \in \mathcal{M}(h^{*})$, then $\mathbb{E}[\delta] \le \omega(h)\, \mathrm{TV}\big(P_{\mathcal{A}}(\cdot \mid h), P_T(\cdot \mid h^{*})\big) + \epsilon_\phi(h)$.
 
-(b) End. Let $h$ be a history that $\mathcal{D}$ does not contain, and let $T'$ agree with $T$ except that it decides at $h$ as at $h^{*}$. For one of the two teachers, $P_{\mathcal{A}}(\cdot \mid h)$ has a total variation distance of at least $\tfrac{1}{2}\, \mathrm{TV}\big(P_T(\cdot \mid h^{*}), P_T(\cdot \mid h)\big)$ from the teacher's decision at $h$.
+(b) Boundary. Let $h$ be a history that is not in $\mathcal{D}$, and let $T'$ be a teacher that equals $T$ except that it decides at $h$ as at $h^{*}$. Both teachers produce the same samples $\mathcal{D}$, so at $h$ the student $\pi_{\mathcal{A}}$ has a total variation distance of at least $\tfrac{1}{2}\, \mathrm{TV}\big(P_T(\cdot \mid h^{*}), P_T(\cdot \mid h)\big)$ from one of them.
 
-(c) Key. If the student returns the sampled decision whenever a key $K = \kappa(H)$ agrees, with any answer distribution $r(\cdot \mid K)$, then $\mathbb{E}\,\mathrm{KL}\big(P_T(\cdot \mid H) \,\|\, r(\cdot \mid K)\big) \ge I(D; H \mid K)$. The best $r$ attains this bound, which is zero if and only if the key determines the local manifold almost surely.
+(c) Check. If the student reuses a decision whenever a key $K = \kappa(H)$ agrees, with any answer distribution $r(\cdot \mid K)$, then $\mathbb{E}\,\mathrm{KL}\big(P_T(\cdot \mid H) \,\|\, r(\cdot \mid K)\big) \ge I(D; H \mid K)$. The best $r$ attains this bound, and the bound is zero if and only if the key determines the local manifold almost surely.
 \end{proposition}
-By (a), one decision of the teacher serves its whole manifold. By (b), no procedure can tell from the samples where the manifold ends, since they fit a teacher that changes its decision at $h$ and one that does not. By (c), a check before reuse must hold everything that moves a history across the manifold and may ignore everything that varies along it.
+The three parts build on each other. By (a), one decision of the teacher is useful on its whole manifold. By (b), however, the samples cannot show where this manifold ends, because they look the same whether or not the teacher changes its decision at a new history. By (c), the student therefore needs a check before it reuses a decision, and this check must cover the facts on which the decision depends.
 
-\noindent\textbf{Core principle.} \method{} rests on the following principle. \textit{The value of a decision comes from samples on its manifold. The end of the manifold does not, so it has to be asked from the teacher and checked before the student takes over.}
+\noindent\textbf{Core principle.} These results lead to the principle behind \method{}. \textit{Samples on a manifold teach the student what to decide, but not where this decision stops being right. Therefore, we ask the teacher which facts the decision depends on, and we check these facts before the student takes over.}
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth]{figure/usable_bits.pdf}
-  \caption{Usable information that samples of the teacher add per decision (Eq.~\ref{eq:usable}), with 95\% intervals. The procedure changes the student's weights or only its prompt. Table~\ref{tab:measure} lists the sizes.}
+  \caption{Usable information that samples of the teacher add per decision (Eq.~\ref{eq:usable}), with 95\% intervals. The procedure changes either the student's weights or only its prompt. Table~\ref{tab:measure} lists the sizes.}
   \label{fig:bits}
 \end{figure}
 
-\noindent\textbf{Evidence.} Given the history, a fresh decision of the teacher is independent of $\mathcal{D}$, so the samples hold nothing new for an ideal reader. What they add is usable information~\citep{xu2020theory} for this student,
+\noindent\textbf{Evidence.} We test this principle on stored conversations. We measure how much the samples help the student to predict the teacher's decision $D$, that is, their usable information~\citep{xu2020theory},
 \begin{equation}\label{eq:usable}
-G = \mathbb{E}\big[\log_2 P_{\mathcal{A}}(D \mid h) - \log_2 P_S(D \mid h)\big],
+G = \mathbb{E}\big[\log_2 P_{\mathcal{A}}(D \mid h) - \log_2 P_S(D \mid h)\big].
 \end{equation}
-which can be negative. Figure~\ref{fig:bits} compares two unrelated procedures on the same samples. One updates the student's weights, and the other leaves the student unchanged and shows it the teacher's step in the prompt. At histories of new conversations that call for the sampled decision, they add 0.46 and 0.31 bits. At histories that call for another decision, neither shows a gain. The value thus follows the manifold and not the procedure. The end behaves as (b) predicts. When a deciding fact or the customer's wish changes, the student with updated weights repeats the old decision in 20.0\% of the samples, against 6.0\% without the update, and $G$ falls to $-0.24$ bits $[-0.45, -0.02]$. A change that does not matter leaves the gain in place.
+We compare two very different procedures: one updates the student's weights, and the other only shows the teacher's step in the prompt. Figure~\ref{fig:bits} shows two results. First, the samples help on the manifold, but not elsewhere. When a new conversation calls for the same decision, the two procedures add 0.46 and 0.31 bits. When it calls for another decision, neither shows a gain. Second, the student does not notice the boundary. When a deciding fact or the customer's wish changes, the student with updated weights repeats the old decision in 20.0\% of the samples, compared with 6.0\% before the update, and $G$ falls to $-0.24$ bits $[-0.45, -0.02]$. In contrast, when an irrelevant fact changes, the gain remains. Both results agree with Proposition~\ref{prop:limits}.
